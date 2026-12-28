@@ -9,9 +9,6 @@ const PROMOTION_BIGQUERY_PROJECT_ID = 'veep-production';
 const PROMOTION_CACHE_PROPERTY = 'PROMOTION_CACHE_FILE_ID';
 const PROMOTION_CACHE_FILE_NAME = 'dashboard_cache_promotion.json';
 
-const ROUTE_ANALYSIS_URL = 'https://script.google.com/a/macros/be.xyz/s/AKfycbx2kJSFTtAG_Cx7WmOQ7PawH4W2hyKmx1oVfrDzDvEzmwoW7jM2RGnn42vDkkzQ2tsyVA/exec';
-const PARTNER_ANALYSIS_URL = 'https://script.google.com/a/macros/be.xyz/s/AKfycbzUUIddIxlKCd9AHuM2KC8E7k8s_YCjAJH3vvrasyGy5CUjXFmbed_fMOFr1JhntxC1tQ/exec';
-
 // BigQuery SQL from the supplied Promotion query.
 // One syntax-only fix was applied: removed the trailing comma before
 // "FROM flight_pfm" in the raw_flight SELECT.
@@ -22,68 +19,9 @@ const PROMOTION_QUERY = "declare start_date date;\ndeclare end_date date;\ndecla
    1. GOOGLE SHEETS MENU
 ========================================================= */
 
-function onOpen() {
-  SpreadsheetApp.getUi()
-    .createMenu('📊 Dashboard')
-    .addItem('Promotion Dashboard', 'showDashboard')
-    .addItem('Route Analysis', 'showRouteAnalysis')
-    .addItem('Partner Analysis', 'showPartnerAnalysis')
-    .addSeparator()
-    .addItem('Refresh Promotion Data', 'refreshDashboardCache')
-    .addItem('Enable Daily Promotion Refresh', 'createRefreshTrigger')
-    .addToUi();
-}
-
-
 /* =========================================================
-   2. PROMOTION DASHBOARD - SEPARATE HTML FILE
+   PROMOTION CACHE FILE
 ========================================================= */
-
-function showDashboard() {
-  const html = HtmlService
-    .createHtmlOutputFromFile('PromotionDashboard')
-    .setWidth(1700)
-    .setHeight(950);
-
-  SpreadsheetApp.getUi().showModalDialog(
-    html,
-    'Promotion Analytics Dashboard'
-  );
-}
-
-
-function showRouteAnalysis() {
-  promotionOpenAnalysisWebApp_(
-    ROUTE_ANALYSIS_URL,
-    'Route Analysis'
-  );
-}
-
-function showPartnerAnalysis() {
-  promotionOpenAnalysisWebApp_(
-    PARTNER_ANALYSIS_URL,
-    'Partner Analysis'
-  );
-}
-
-function promotionOpenAnalysisWebApp_(url, title) {
-  const safeUrl = JSON.stringify(url);
-
-  const html = HtmlService.createHtmlOutput(`
-    <script>
-      window.open(${safeUrl}, '_blank');
-      google.script.host.close();
-    </script>
-    <p>Opening ${title}...</p>
-    <a href="${url}" target="_blank">Click here if the page does not open automatically.</a>
-  `).setWidth(350).setHeight(100);
-
-  SpreadsheetApp.getUi().showModalDialog(html, title);
-}
-
-
-/* =========================================================
-   4. CACHE FILE
 ========================================================= */
 
 function getPromotionCacheFile_() {
@@ -143,7 +81,7 @@ function writePromotionCache_(payload) {
 ========================================================= */
 
 // Keep this function name because PromotionDashboard.html calls getSheetData().
-function getSheetData() {
+function getPromotionSheetData() {
   const cached = readPromotionCache_();
 
   if (cached !== null && cached.rows.length > 0) {
@@ -164,7 +102,7 @@ function getSheetData() {
 
 
 // Keep this function name because PromotionDashboard.html calls refreshDashboardCache().
-function refreshDashboardCache() {
+function refreshPromotionDashboardCache() {
   const lock = LockService.getScriptLock();
 
   try {
@@ -388,27 +326,8 @@ function convertPromotionBigQueryValue_(value, type) {
    7. DAILY AUTOMATIC REFRESH
 ========================================================= */
 
-function createRefreshTrigger() {
-  ScriptApp.getProjectTriggers().forEach(trigger => {
-    if (trigger.getHandlerFunction() === 'refreshDashboardCache') {
-      ScriptApp.deleteTrigger(trigger);
-    }
-  });
-
-  ScriptApp.newTrigger('refreshDashboardCache')
-    .timeBased()
-    .everyDays(1)
-    .atHour(6)
-    .create();
-
-  SpreadsheetApp.getUi().alert(
-    'Đã bật tự động làm mới Promotion cache mỗi ngày lúc 6h sáng.'
-  );
-}
-
-
 /* =========================================================
-   8. MANUAL TEST
+   MANUAL TEST
 ========================================================= */
 
 function testPromotionCache() {
