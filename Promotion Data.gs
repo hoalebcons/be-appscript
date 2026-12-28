@@ -79,7 +79,7 @@ function writePromotionCache_(payload) {
    5. PUBLIC DATA FUNCTIONS - CALLED BY HTML
 ========================================================= */
 
-// Keep this function name because PromotionDashboard.html calls getSheetData().
+// Public data loader used by PromotionDashboard.html.
 function getPromotionSheetData() {
   const cached = readPromotionCache_();
 
@@ -88,7 +88,7 @@ function getPromotionSheetData() {
   }
 
   // First open: create the cache by running BigQuery.
-  refreshDashboardCache();
+  refreshPromotionDashboardCache();
 
   const newCache = readPromotionCache_();
 
@@ -100,7 +100,7 @@ function getPromotionSheetData() {
 }
 
 
-// Keep this function name because PromotionDashboard.html calls refreshDashboardCache().
+// Public refresh function used by PromotionDashboard.html and the daily trigger.
 function refreshPromotionDashboardCache() {
   const lock = LockService.getScriptLock();
 
