@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,sans-serif;background:#f3f5f8;color:#182230}
+    .topbar{height:62px;background:#fff;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;padding:0 24px;gap:28px;position:sticky;top:0;z-index:20}
+    .brand{font-size:18px;font-weight:750;white-space:nowrap}
+    .tabs{height:100%;display:flex;gap:8px;align-items:stretch}
+    .tab{border:0;background:transparent;padding:0 18px;font-size:13px;font-weight:650;color:#667085;cursor:pointer;border-bottom:3px solid transparent}
+    .tab:hover{color:#344054;background:#f8fafc}
+    .tab.active{color:#4f46e5;border-bottom-color:#4f46e5}
+    .frame-wrap{height:calc(100vh - 62px);width:100%}
+    iframe{width:100%;height:100%;border:0;display:none;background:#f4f6f8}
+    iframe.active{display:block}
+    @media(max-width:620px){.topbar{padding:0 10px;gap:8px}.brand{font-size:14px}.tab{padding:0 10px;font-size:12px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Marketplace Analytics</div>
+    <nav class="tabs" role="tablist" aria-label="Analytics dashboards">
+      <button class="tab active" role="tab" aria-selected="true" data-tab="promotion">Promotion</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="route">Route</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="partner">Partner</button>
+    </nav>
+  </header>
+  <main class="frame-wrap">
+    <iframe id="promotionFrame" class="active" title="Promotion Analytics" src="?view=promotion"></iframe>
+    <iframe id="routeFrame" title="Route Analytics" src="?view=route"></iframe>
+    <iframe id="partnerFrame" title="Partner Analytics" src="https://script.google.com/a/macros/be.xyz/s/AKfycbzUUIddIxlKCd9AHuM2KC8E7k8s_YCjAJH3vvrasyGy5CUjXFmbed_fMOFr1JhntxC1tQ/exec"></iframe>
+  </main>
+  <script>
+    const tabs=[...document.querySelectorAll('.tab')];
+    const frames={promotion:document.getElementById('promotionFrame'),route:document.getElementById('routeFrame'),partner:document.getElementById('partnerFrame')};
+    tabs.forEach(button=>button.addEventListener('click',()=>{
+      const selected=button.dataset.tab;
+      tabs.forEach(tab=>{const active=tab===button;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active))});
+      Object.entries(frames).forEach(([name,frame])=>frame.classList.toggle('active',name===selected));
+    }));
+  </script>
+</body>
+</html>
