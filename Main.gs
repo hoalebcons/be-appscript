@@ -15,7 +15,10 @@ function doGet(e) {
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
 
-  return HtmlService.createHtmlOutputFromFile('MainDashboard')
+  const template = HtmlService.createTemplateFromFile('MainDashboard');
+  template.webAppUrl = ScriptApp.getService().getUrl();
+
+  return template.evaluate()
     .setTitle('Marketplace Analytics')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
