@@ -252,6 +252,24 @@ function refreshRouteDashboardCache() {
 
 
 /**
+ * Refresh Route data and return the full payload expected by the dashboard UI.
+ */
+function refreshAndGetRouteDashboardData() {
+
+  refreshRouteDashboardCache();
+
+  const payload = readRouteCache_();
+
+  if (payload === null) {
+    throw new Error('Route cache is unavailable after refresh.');
+  }
+
+  return payload;
+
+}
+
+
+/**
  * Internal cache refresh function.
  *
  * onlyIfMissing:
