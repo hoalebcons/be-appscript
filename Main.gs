@@ -33,12 +33,21 @@ function onOpen() {
 }
 
 function showMarketplaceDashboard() {
-  const template = HtmlService.createTemplateFromFile('MainDashboard');
-  template.webAppUrl = ScriptApp.getService().getUrl();
-  const html = template.evaluate()
-    .setWidth(1700)
-    .setHeight(950);
-  SpreadsheetApp.getUi().showModalDialog(html, 'Marketplace Analytics');
+  const dashboardUrl = 'https://script.google.com/a/macros/be.xyz/s/AKfycbznga04IGYAWErD2ZNNIYep5SK-umQhiJghfw1-XxXylY_LLN8pr1BW4qFKg_5wp1rL9g/exec';
+  const safeUrl = JSON.stringify(dashboardUrl);
+
+  const html = HtmlService.createHtmlOutput(
+    '<!DOCTYPE html><html><head><base target="_top"></head><body>' +
+    '<p>Opening Marketplace Dashboard...</p>' +
+    '<p><a href="' + dashboardUrl + '" target="_blank">Click here if the dashboard does not open automatically.</a></p>' +
+    '<script>' +
+    'window.open(' + safeUrl + ', "_blank");' +
+    'google.script.host.close();' +
+    '</script>' +
+    '</body></html>'
+  ).setWidth(380).setHeight(110);
+
+  SpreadsheetApp.getUi().showModalDialog(html, 'Dashboard');
 }
 
 /** Daily refresh for Promotion data. */
