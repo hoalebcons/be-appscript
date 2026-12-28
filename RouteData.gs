@@ -28,7 +28,7 @@
    1. CONFIGURATION
 ========================================================= */
 
-const ROUTE_ROUTE_BIGQUERY_PROJECT_ID = 'veep-production';
+const ROUTE_BIGQUERY_PROJECT_ID = 'veep-production';
 
 const ROUTE_CACHE_FILE_ID =
   '1FDWumaP9kV5eQR7IGjMEy7Sp436I81C4';
@@ -189,7 +189,6 @@ const ROUTE_QUERY = [
 
 /* =========================================================
    3. MAIN DATA LOADING
-========================================================= */
 ========================================================= */
 
 /**
