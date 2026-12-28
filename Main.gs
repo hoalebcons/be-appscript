@@ -5,13 +5,14 @@
 function doGet(e) {
   const view = e && e.parameter ? e.parameter.view : '';
   const pages = {
-    promotion: 'PromotionDashboard',
-    route: 'RouteDashboard'
+    promotion: { file: 'PromotionDashboard', title: 'Promotion Analytics' },
+    route: { file: 'RouteDashboard', title: 'Route Analytics' },
+    partner: { file: 'PartnerDashboard', title: 'Partner Analytics' }
   };
 
   if (view && pages[view]) {
-    return HtmlService.createHtmlOutputFromFile(pages[view])
-      .setTitle(view === 'promotion' ? 'Promotion Analytics' : 'Route Analytics')
+    return HtmlService.createHtmlOutputFromFile(pages[view].file)
+      .setTitle(pages[view].title)
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
 
@@ -30,6 +31,7 @@ function onOpen() {
     .addItem('Open Dashboard', 'showMarketplaceDashboard')
     .addItem('Refresh Promotion Data', 'refreshPromotionDashboardCache')
     .addItem('Refresh Route Data', 'refreshRouteDashboardCache')
+    .addItem('Refresh Partner Data', 'refreshPartnerDashboardCache')
     .addItem('Enable Daily Promotion Refresh', 'createPromotionRefreshTrigger')
     .addToUi();
 }
