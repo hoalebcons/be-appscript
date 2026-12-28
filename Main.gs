@@ -27,12 +27,8 @@ function doGet(e) {
 /** Optional Google Sheets menu for opening the unified dashboard. */
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('Marketplace Analytics')
-    .addItem('Open Dashboard', 'showMarketplaceDashboard')
-    .addItem('Refresh Promotion Data', 'refreshPromotionDashboardCache')
-    .addItem('Refresh Route Data', 'refreshRouteDashboardCache')
-    .addItem('Refresh Partner Data', 'refreshPartnerDashboardCache')
-    .addItem('Enable Daily Promotion Refresh', 'createPromotionRefreshTrigger')
+    .createMenu('Dashboard')
+    .addItem('Open', 'showMarketplaceDashboard')
     .addToUi();
 }
 
