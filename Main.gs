@@ -35,7 +35,9 @@ function onOpen() {
 }
 
 function showMarketplaceDashboard() {
-  const html = HtmlService.createHtmlOutputFromFile('MainDashboard')
+  const template = HtmlService.createTemplateFromFile('MainDashboard');
+  template.webAppUrl = ScriptApp.getService().getUrl();
+  const html = template.evaluate()
     .setWidth(1700)
     .setHeight(950);
   SpreadsheetApp.getUi().showModalDialog(html, 'Marketplace Analytics');
