@@ -22,7 +22,6 @@ const PROMOTION_QUERY = "declare start_date date;\ndeclare end_date date;\ndecla
 /* =========================================================
    PROMOTION CACHE FILE
 ========================================================= */
-========================================================= */
 
 function getPromotionCacheFile_() {
   const properties = PropertiesService.getScriptProperties();
