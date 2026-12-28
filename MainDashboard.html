@@ -6,119 +6,212 @@
   <style>
     * { box-sizing: border-box; }
     html, body { width: 100%; height: 100%; margin: 0; }
-    body { font-family: Arial, sans-serif; background: #f3f5f8; color: #182230; overflow: hidden; }
-    .topbar {
-      height: 62px; background: #fff; border-bottom: 1px solid #e5e7eb;
-      display: flex; align-items: center; padding: 0 24px; gap: 28px;
-      position: relative; z-index: 5;
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f5f8;
+      color: #182230;
+      overflow: hidden;
     }
-    .brand { font-size: 18px; font-weight: 750; white-space: nowrap; }
-    .tabs { height: 100%; display: flex; gap: 8px; align-items: stretch; }
+    .topbar {
+      height: 62px;
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 28px;
+      position: relative;
+      z-index: 5;
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .tabs {
+      height: 100%;
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
     .tab {
-      border: 0; background: transparent; padding: 0 18px; font-size: 13px;
-      font-weight: 650; color: #667085; cursor: pointer;
+      border: 0;
+      background: transparent;
+      padding: 0 18px;
+      font-size: 13px;
+      font-weight: 650;
+      color: #667085;
+      cursor: pointer;
       border-bottom: 3px solid transparent;
     }
-    .tab:hover { color: #344054; background: #f8fafc; }
-    .tab.active { color: #4f46e5; border-bottom-color: #4f46e5; }
+    .tab:hover {
+      color: #344054;
+      background: #f8fafc;
+    }
+    .tab.active {
+      color: #4f46e5;
+      border-bottom-color: #4f46e5;
+    }
     .frame-wrap {
-      position: relative; width: 100%; height: calc(100% - 62px);
-      overflow: hidden; background: #f4f6f8;
+      position: relative;
+      width: 100%;
+      height: calc(100% - 62px);
+      overflow: hidden;
+      background: #f4f6f8;
     }
     .dashboard-frame {
-      position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
-      visibility: hidden; pointer-events: none; background: #f4f6f8;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      visibility: hidden;
+      pointer-events: none;
+      background: #f4f6f8;
     }
-    .dashboard-frame.active { visibility: visible; pointer-events: auto; }
+    .dashboard-frame.active {
+      visibility: visible;
+      pointer-events: auto;
+    }
     .partner-panel {
-      position: absolute; inset: 0; display: none; align-items: center;
-      justify-content: center; padding: 24px; overflow: auto;
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: auto;
     }
-    .partner-panel.active { display: flex; }
+    .partner-panel.active {
+      display: flex;
+    }
     .partner-card {
-      width: min(620px, 100%); padding: 28px; background: #fff;
-      border: 1px solid #e5e7eb; border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(16,24,40,.06);
+      width: min(620px, 100%);
+      padding: 28px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(16, 24, 40, .06);
     }
-    .partner-card h2 { margin: 0 0 12px; font-size: 20px; }
-    .partner-card p { margin: 8px 0; color: #475467; line-height: 1.6; }
-    .partner-card a { color: #4f46e5; font-weight: 600; text-decoration: none; }
-    .partner-card a:hover { text-decoration: underline; }
-    .partner-note { margin-top: 16px; padding: 12px 14px; background: #f8fafc; border-radius: 8px; font-size: 12px; }
+    .partner-card h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+    }
+    .partner-card p {
+      margin: 8px 0;
+      color: #475467;
+      line-height: 1.6;
+    }
+    .partner-card a {
+      color: #4f46e5;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .partner-card a:hover {
+      text-decoration: underline;
+    }
+    .partner-note {
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #475467;
+    }
     @media (max-width: 620px) {
-      .topbar { padding: 0 10px; gap: 8px; }
-      .brand { font-size: 14px; }
-      .tab { padding: 0 10px; font-size: 12px; }
-      .partner-card { padding: 20px; }
+      .topbar {
+        padding: 0 10px;
+        gap: 8px;
+      }
+      .brand {
+        font-size: 14px;
+      }
+      .tab {
+        padding: 0 10px;
+        font-size: 12px;
+      }
+      .partner-card {
+        padding: 20px;
+      }
     }
-  </style>e>
+  </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">Marketplace Analytics</div>
     <nav class="tabs" role="tablist" aria-label="Analytics dashboards">
-      <button class="tab active" role="tab" aria-selected="true" data-tab="promotion">Promotion</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="route">Route</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="partner">Partner</button>
+      <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="promotion">Promotion</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="route">Route</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="partner">Partner</button>
     </nav>
   </header>
+
   <main class="frame-wrap">
     <iframe
       id="promotionFrame"
       class="dashboard-frame active"
       title="Promotion Analytics"
       data-src="<?= webAppUrl ?>?view=promotion"></iframe>
+
     <iframe
       id="routeFrame"
       class="dashboard-frame"
       title="Route Analytics"
       data-src="<?= webAppUrl ?>?view=route"></iframe>
+
     <section id="partnerPanel" class="partner-panel" aria-label="Partner dashboard status">
       <div class="partner-card">
         <h2>Partner Analytics</h2>
-        <p>Tab Partner hiện chưa thể chạy trong project tổng hợp này vì repository chưa có backend của Partner.</p>
-        <p>File <strong>PartnerData.gs</strong> hiện đang trống, trong khi <strong>PartnerDashboard.html</strong> cần hai hàm server là <code>getPartnerSheetData()</code> và <code>refreshPartnerDashboardCache()</code>.</p>
+        <p>Partner chưa thể tích hợp trực tiếp vào project tổng hợp vì repository hiện chưa có mã backend của Partner.</p>
+        <p>File <strong>PartnerData.gs</strong> đang trống, trong khi <strong>PartnerDashboard.html</strong> cần hai hàm server <code>getPartnerSheetData()</code> và <code>refreshPartnerDashboardCache()</code>.</p>
         <p><a href="https://script.google.com/a/macros/be.xyz/s/AKfycbzUUIddIxlKCd9AHuM2KC8E7k8s_YCjAJH3vvrasyGy5CUjXFmbed_fMOFr1JhntxC1tQ/exec" target="_blank" rel="noopener noreferrer">Mở deployment Partner gốc trong tab mới</a></p>
-        <div class="partner-note">Để tích hợp Partner trực tiếp và hoạt động ổn định, cần đưa mã backend từ Apps Script project Partner gốc vào repository này. Liên kết cũ có thể vẫn báo lỗi nếu deployment không còn khả dụng hoặc bạn không có quyền truy cập.</div>
+        <div class="partner-note">
+          Để tích hợp Partner đầy đủ, cần bổ sung backend từ Apps Script project Partner gốc.
+          Deployment cũ cũng cần còn hiệu lực và cho phép tài khoản của bạn truy cập.
+        </div>
       </div>
     </section>
-  </main>n>
-  <script>
-    const tabs = Array.from(document.querySelectorAll('.tab'));
-    const promotionFrame = document.getElementById('promotionFrame');
-    const routeFrame = document.getElementById('routeFrame');
-    const partnerPanel = document.getElementById('partnerPanel');
+  </main>
 
-    function activateTab(selected) {
-      tabs.forEach(tab => {
-        const active = tab.dataset.tab === selected;
-        tab.classList.toggle('active', active);
-        tab.setAttribute('aria-selected', String(active));
+  <script>
+    (function () {
+      const tabs = Array.from(document.querySelectorAll('.tab'));
+      const promotionFrame = document.getElementById('promotionFrame');
+      const routeFrame = document.getElementById('routeFrame');
+      const partnerPanel = document.getElementById('partnerPanel');
+
+      function activateTab(selected) {
+        tabs.forEach(function (tab) {
+          const active = tab.dataset.tab === selected;
+          tab.classList.toggle('active', active);
+          tab.setAttribute('aria-selected', String(active));
+        });
+
+        promotionFrame.classList.toggle('active', selected === 'promotion');
+        routeFrame.classList.toggle('active', selected === 'route');
+        partnerPanel.classList.toggle('active', selected === 'partner');
+
+        let frame = null;
+        if (selected === 'promotion') frame = promotionFrame;
+        if (selected === 'route') frame = routeFrame;
+
+        // Load a dashboard only when its tab is first opened.
+        if (frame && frame.dataset.loaded !== 'true') {
+          frame.src = frame.dataset.src;
+          frame.dataset.loaded = 'true';
+        }
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activateTab(tab.dataset.tab);
+        });
       });
 
-      promotionFrame.classList.toggle('active', selected === 'promotion');
-      routeFrame.classList.toggle('active', selected === 'route');
-      partnerPanel.classList.toggle('active', selected === 'partner');
-
-      const frame = selected === 'promotion'
-        ? promotionFrame
-        : selected === 'route'
-          ? routeFrame
-          : null;
-
-      // Load each dashboard only when its tab is first selected.
-      if (frame && !frame.dataset.loaded) {
-        frame.src = frame.dataset.src;
-        frame.dataset.loaded = 'true';
-      }
-    }
-
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => activateTab(tab.dataset.tab));
-    });
-
-    // Promotion is the default tab and is the only iframe loaded initially.
-    activateTab('promotion');
-  </script>t>
+      // Load Promotion only on initial page load.
+      activateTab('promotion');
+    })();
+  </script>
 </body>
 </html>
