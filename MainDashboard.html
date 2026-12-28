@@ -160,18 +160,11 @@
       title="Route Analytics"
       data-src="<?= webAppUrl ?>?view=route"></iframe>
 
-    <section id="partnerPanel" class="partner-panel" aria-label="Partner dashboard status">
-      <div class="partner-card">
-        <h2>Partner Analytics</h2>
-        <p>Partner chưa thể tích hợp trực tiếp vào project tổng hợp vì repository hiện chưa có mã backend của Partner.</p>
-        <p>File <strong>PartnerData.gs</strong> đang trống, trong khi <strong>PartnerDashboard.html</strong> cần hai hàm server <code>getPartnerSheetData()</code> và <code>refreshPartnerDashboardCache()</code>.</p>
-        <p><a href="https://script.google.com/a/macros/be.xyz/s/AKfycbzUUIddIxlKCd9AHuM2KC8E7k8s_YCjAJH3vvrasyGy5CUjXFmbed_fMOFr1JhntxC1tQ/exec" target="_blank" rel="noopener noreferrer">Mở deployment Partner gốc trong tab mới</a></p>
-        <div class="partner-note">
-          Để tích hợp Partner đầy đủ, cần bổ sung backend từ Apps Script project Partner gốc.
-          Deployment cũ cũng cần còn hiệu lực và cho phép tài khoản của bạn truy cập.
-        </div>
-      </div>
-    </section>
+    <iframe
+      id="partnerFrame"
+      class="dashboard-frame"
+      title="Partner Analytics"
+      data-src="<?= webAppUrl ?>?view=partner"></iframe>
   </main>
 
   <script>
@@ -179,7 +172,7 @@
       const tabs = Array.from(document.querySelectorAll('.tab'));
       const promotionFrame = document.getElementById('promotionFrame');
       const routeFrame = document.getElementById('routeFrame');
-      const partnerPanel = document.getElementById('partnerPanel');
+      const partnerFrame = document.getElementById('partnerFrame');
 
       function activateTab(selected) {
         tabs.forEach(function (tab) {
@@ -190,11 +183,12 @@
 
         promotionFrame.classList.toggle('active', selected === 'promotion');
         routeFrame.classList.toggle('active', selected === 'route');
-        partnerPanel.classList.toggle('active', selected === 'partner');
+        partnerFrame.classList.toggle('active', selected === 'partner');
 
         let frame = null;
         if (selected === 'promotion') frame = promotionFrame;
         if (selected === 'route') frame = routeFrame;
+        if (selected === 'partner') frame = partnerFrame;
 
         // Load a dashboard only when its tab is first opened.
         if (frame && frame.dataset.loaded !== 'true') {
