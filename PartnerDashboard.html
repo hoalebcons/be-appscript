@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <script src="https://www.gstatic.com/charts/loader.js"></script>
+  <style>
+    *{box-sizing:border-box}
+    body{font-family:'Segoe UI',Arial,sans-serif;margin:0;padding:16px;background:#f4f6f8;color:#1f2937;font-size:13px}
+    .header-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    h2{margin:0;font-size:20px}
+    .cache-info{font-size:11px;color:#6b7280;display:flex;align-items:center;gap:8px}
+    button{cursor:pointer}
+    .cache-info button{padding:6px 14px;background:#6b7280;color:#fff;border:0;border-radius:6px;font-size:12px}
+    .toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:#fff;padding:14px 16px;border-radius:8px;box-shadow:0 1px 3px #00000012;margin-bottom:14px}
+    .date-panel{padding:10px 12px;border:1px solid #e5e7eb;border-radius:8px;background:#fafafa}
+    .date-panel.current{border-left:4px solid #4f46e5}
+    .date-panel.compare{border-left:4px solid #93a3b8}
+    .date-panel-title{font-size:12px;font-weight:700;margin-bottom:7px}
+    .field{display:flex;flex-direction:column;gap:4px;min-width:130px}
+    .field label{font-size:11px;font-weight:600;color:#374151}
+    .field input[type=date],.field input[type=text],.field select{padding:7px 9px;border:1px solid #d1d5db;border-radius:7px;font-size:12px;background:#fff}
+    .field select{min-width:130px}.field input[type=text]{min-width:150px}
+    .date-range{display:flex;align-items:center;gap:6px}.date-range input[type=date]{min-width:126px}
+    .date-sep{color:#9ca3af}
+    .toolbar-divider{align-self:stretch;width:1px;background:#e5e7eb;margin:0 2px}
+    .custom-multi{position:relative;min-width:145px}
+    .custom-multi .display-box{padding:7px 9px;border:1px solid #d1d5db;border-radius:7px;background:#fff;cursor:pointer;font-size:12px;display:flex;justify-content:space-between;min-height:34px}
+    .custom-multi .summary{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .custom-multi .dropdown-panel{position:absolute;top:100%;left:0;z-index:100;background:#fff;border:1px solid #d1d5db;border-radius:8px;box-shadow:0 4px 12px #0002;width:100%;max-height:280px;overflow:auto;display:none;margin-top:2px}
+    .custom-multi .dropdown-panel.show{display:block}
+    .option-item{padding:7px 10px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px}
+    .option-item:hover{background:#f3f4f6}.option-item.all{font-weight:600;border-bottom:1px solid #e5e7eb}
+    button.apply{padding:8px 18px;background:#4f46e5;color:white;border:0;border-radius:8px;font-weight:600;height:36px}
+    button.apply:hover{background:#4338ca}
+    .validation{font-size:11px;color:#dc2626;min-width:100%;margin-top:-5px}
+    .cards{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+    .card{flex:1;min-width:150px;background:#fff;border-radius:8px;padding:12px 14px;box-shadow:0 1px 3px #00000012}
+    .card .label{font-size:11px;color:#6b7280;margin-bottom:4px}
+    .card .value{font-size:19px;font-weight:700}
+    .card.gmv .value{color:#4f46e5}.card.seat .value{color:#059669}.card.route .value{color:#dc2626}
+    .card-compare{font-size:10px;color:#6b7280;margin-top:5px}
+    .delta{font-weight:700}.delta.up{color:#059669}.delta.down{color:#dc2626}.delta.flat{color:#6b7280}.delta.new{color:#2563eb}
+    .charts-row{display:flex;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+    .chart-box{background:#fff;border-radius:8px;box-shadow:0 1px 3px #00000012;padding:10px;flex:1;min-width:320px}
+    .chart-box h3{margin:2px 0 6px;font-size:13px;color:#374151}
+    .chart-inner{width:100%;height:270px}.chart-inner.tall{height:360px}.chart-inner.wide{height:340px}
+    .chart-note{font-size:10px;color:#9ca3af;margin:0 0 4px}
+    .section-title{margin:10px 0 7px;font-weight:700;color:#374151}
+    .table-wrap{max-height:460px;overflow:auto;border-radius:8px;margin-top:8px}
+    table{width:100%;border-collapse:collapse;background:#fff;box-shadow:0 1px 3px #00000012;font-size:11px}
+    thead th{background:#4f46e5;color:#fff;padding:9px 8px;text-align:left;position:sticky;top:0;cursor:pointer;white-space:nowrap;z-index:2}
+    tbody td{padding:8px;border-bottom:1px solid #f0f0f0;white-space:nowrap}
+    tbody tr:hover{background:#f8fafc}.num{text-align:right;font-variant-numeric:tabular-nums}
+    .metric-cell{display:flex;justify-content:flex-end;align-items:center;gap:5px}
+    .metric-cell .value{font-weight:600}.metric-cell .delta{font-size:10px}
+    .loading{text-align:center;padding:35px;color:#9ca3af}
+    .legend-note{display:flex;gap:14px;font-size:10px;color:#6b7280;margin:2px 0 6px}
+    .legend-line{display:inline-block;width:20px;border-top:3px solid #4f46e5;margin-right:5px;vertical-align:middle}
+    .legend-line.compare{border-top:2px dashed #a5b4fc}
+    @media(max-width:700px){body{padding:8px}.date-range{flex-wrap:wrap}.toolbar{gap:8px}.field{min-width:120px}}
+  </style>
+</head>
+<body>
+  <div class="header-row">
+    <h2>Partner Analytics Dashboard</h2>
+    <div class="cache-info"><span id="cacheTime">Loading data...</span><button id="refreshBtn" onclick="manualRefresh()">🔄 Refresh Data</button></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="date-panel current"><div class="date-panel-title">CURRENT · Order Date</div><div class="date-range"><div class="field"><label>Start</label><input type="date" id="dateFrom"></div><span class="date-sep">→</span><div class="field"><label>End</label><input type="date" id="dateTo"></div></div></div>
+    <div class="date-panel compare"><div class="date-panel-title">COMPARE · Order Date</div><div class="date-range"><div class="field"><label>Start</label><input type="date" id="compareFrom"></div><span class="date-sep">→</span><div class="field"><label>End</label><input type="date" id="compareTo"></div></div></div>
+    <div class="toolbar-divider"></div>
+    <div class="field"><label>Service</label><select id="filterService"></select></div>
+    <div class="field"><label>Partner</label><div id="multi-partner" class="custom-multi"></div></div>
+    <div class="field"><label>Departure</label><div id="multi-departure" class="custom-multi"></div></div>
+    <div class="field"><label>Arrival</label><div id="multi-arrival" class="custom-multi"></div></div>
+    <div class="field"><label>Search Partner / Route</label><input type="text" id="searchPartner" placeholder="Partner, city, route..."></div>
+    <div class="toolbar-divider"></div>
+    <div class="field"><label>Top Partner</label><select id="topN"><option value="5">Top 5</option><option value="10" selected>Top 10</option><option value="15">Top 15</option><option value="20">Top 20</option></select></div>
+    <div class="field"><label>Metrics</label><select id="metricSelect"><option value="total_orders" selected>Total Order</option><option value="total_gmv">Total GMV</option><option value="total_seat">Total Seat</option><option value="total_routes">Total Route</option></select></div>
+    <div class="field"><label>&nbsp;</label><button class="apply" onclick="applyFilters()">Apply</button></div>
+    <div id="dateValidation" class="validation"></div>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="charts-row"><div class="chart-box" style="flex-basis:100%"><h3 id="trendTitle">Trend by Order Date — Total Order</h3><div class="legend-note"><span><i class="legend-line"></i>Current</span><span><i class="legend-line compare"></i>Compare (aligned by day index)</span></div><div class="chart-inner" id="trendChart"></div></div></div>
+  <div class="charts-row">
+    <div class="chart-box"><h3 id="topPartnerTitle">Top Partner by Volume</h3><p class="chart-note">Ranking by Current volume; tooltip includes Compare and growth.</p><div class="chart-inner tall" id="topPartnerChart"></div></div>
+    <div class="chart-box"><h3 id="trendPartnerTitle">Top Trending Partner</h3><p class="chart-note" id="trendPartnerNote"></p><div class="chart-inner tall" id="trendPartnerChart"></div></div>
+  </div>
+  <div class="charts-row">
+    <div class="chart-box"><h3 id="topPartnerRouteTitle">Top Partner x Route by Volume</h3><p class="chart-note">Partner and route are ranked as a combined entity.</p><div class="chart-inner tall" id="topPartnerRouteChart"></div></div>
+    <div class="chart-box"><h3 id="trendPartnerRouteTitle">Top Trending Partner x Route</h3><p class="chart-note" id="trendPartnerRouteNote"></p><div class="chart-inner tall" id="trendPartnerRouteChart"></div></div>
+  </div>
+  <div class="section-title">Partner Detail Table</div>
+  <div class="chart-note">Partner đứng trước Route. Rê chuột vào metric để xem Compare, chênh lệch tuyệt đối và % thay đổi.</div>
+  <div class="table-wrap"><table id="dataTable"><thead><tr id="tableHead"></tr></thead><tbody id="tableBody"></tbody></table></div>
+
+<script>
+
+  google.charts.load('current',{packages:['corechart']});
+let RAW=[],sortKey='total_orders',sortDir=-1,FILTER_STATE=null;
+const METRIC_LABELS={total_orders:'Total Order',total_gmv:'Total GMV',total_seat:'Total Seat',total_routes:'Total Route'};
+const MONEY_METRICS=['total_gmv','aov','gmv_per_seat'];
+google.charts.setOnLoadCallback(()=>{if(RAW.length)render()});
+google.script.run.withSuccessHandler(onDataLoaded).withFailureHandler(onError).getPartnerSheetData();
+
+function onError(err){
+  document.getElementById('tableBody').innerHTML='<tr><td class="loading">Error: '+escapeHtml(err.message||err)+'</td></tr>'
+}
+
+function onDataLoaded(payload){
+  RAW=payload.rows||[];
+  updateCacheTimeLabel(payload.generatedAt);
+  buildServiceOptions();
+  setDefaultDateRange();
+  rebuildDynamicFilters();
+  applyFilters()
+}
+
+function updateCacheTimeLabel(iso){
+  document.getElementById('cacheTime').innerText=iso?'Last updated: '+new Date(iso).toLocaleString('en-US'):'No cache'
+}
+
+function manualRefresh(){
+  const btn=document.getElementById('refreshBtn');
+  btn.disabled=true;
+  btn.innerText='⏳ Refreshing...';
+  google.script.run.withSuccessHandler(()=>{
+    btn.disabled=false;
+    btn.innerText='🔄 Refresh Data';
+    google.script.run.withSuccessHandler(onDataLoaded).withFailureHandler(onError).getPartnerSheetData()
+  }).withFailureHandler(e=>{
+    btn.disabled=false;
+    btn.innerText='🔄 Refresh Data';
+    onError(e)
+  }).refreshPartnerDashboardCache()
+}
+
+function fmtDate(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')
+}
+
+function parseYMD(s){
+  const [y,m,d]=String(s).split('-').map(Number);
+  return new Date(y,m-1,d)
+}
+
+function addDays(s,n){
+  const d=parseYMD(s);
+  d.setDate(d.getDate()+n);
+  return fmtDate(d)
+}
+
+function daysInclusive(a,b){
+  return Math.round((parseYMD(b)-parseYMD(a))/86400000)+1
+}
+
+function setDefaultDateRange(){
+  if(!RAW.length)return;
+  const dates=RAW.map(r=>r.partition_date).filter(Boolean).sort();
+  const max=dates[dates.length-1];
+  const to=parseYMD(max),from=new Date(to);
+  from.setDate(from.getDate()-6);
+  const compareTo=addDays(fmtDate(from),-1);
+  const compareFrom=addDays(compareTo,-6);
+  document.getElementById('dateTo').value=fmtDate(to);
+  document.getElementById('dateFrom').value=fmtDate(from);
+  document.getElementById('compareTo').value=compareTo;
+  document.getElementById('compareFrom').value=compareFrom
+}
+
+function uniqueSorted(field,rows=RAW){
+  return [...new Set(rows.map(r=>r[field]).filter(v=>v!==null&&v!==undefined&&v!==''))]
+    .sort((a,b)=>String(a).localeCompare(String(b)))
+}
+
+function buildServiceOptions(){
+  const sel=document.getElementById('filterService');
+  sel.innerHTML='<option value="__ALL__">All</option>';
+  uniqueSorted('service').forEach(s=>{
+    const o=document.createElement('option');
+    o.value=s;
+    o.textContent=s;
+    sel.appendChild(o)
+  });
+  sel.value='__ALL__';
+  sel.addEventListener('change',rebuildDynamicFilters);
+  document.getElementById('searchPartner').addEventListener('input',()=>{
+    if(FILTER_STATE)render()
+  });
+  document.getElementById('topN').addEventListener('change',()=>{
+    if(FILTER_STATE)render()
+  });
+  document.getElementById('metricSelect').addEventListener('change',()=>{
+    if(FILTER_STATE)render()
+  })
+}
+
+function createCustomMulti(containerId,options){
+  const c=document.getElementById(containerId);
+  c.innerHTML='';
+  const display=document.createElement('div');
+  display.className='display-box';
+  const summary=document.createElement('span');
+  summary.className='summary';
+  const arrow=document.createElement('span');
+  arrow.textContent='▼';
+  display.append(summary,arrow);
+  const panel=document.createElement('div');
+  panel.className='dropdown-panel';
+  const all=document.createElement('div');
+  all.className='option-item all';
+  const allCheck=document.createElement('input');
+  allCheck.type='checkbox';
+  const allLabel=document.createElement('span');
+  allLabel.textContent='All';
+  all.append(allCheck,allLabel);
+  panel.appendChild(all);
+  const checks=[];
+  options.forEach(v=>{
+    const item=document.createElement('div');
+    item.className='option-item';
+    const cb=document.createElement('input');
+    cb.type='checkbox';
+    cb.value=v;
+    const label=document.createElement('span');
+    label.textContent=v;
+    item.append(cb,label);
+    panel.appendChild(item);
+    checks.push(cb);
+    item.onclick=e=>{
+      if(e.target!==cb)cb.checked=!cb.checked;
+      sync()
+    };
+    cb.onchange=sync
+  });
+  c.append(display,panel);
+  function sync(){
+    allCheck.checked=checks.length>0&&checks.every(x=>x.checked);
+    summary.textContent=checks.every(x=>x.checked)||!checks.some(x=>x.checked)
+      ?`All (${options.length})`
+      :`${checks.filter(x=>x.checked).length} selected (${checks.length})`;
+    if(FILTER_STATE)render()
+  }
+  allCheck.onchange=()=>{
+    checks.forEach(x=>x.checked=allCheck.checked);
+    sync()
+  };
+  allCheck.checked=true;
+  checks.forEach(x=>x.checked=true);
+  sync();
+  display.onclick=e=>{
+    e.stopPropagation();
+    document.querySelectorAll('.dropdown-panel.show').forEach(p=>p.classList.remove('show'));
+    panel.classList.toggle('show')
+  };
+  document.addEventListener('click',e=>{
+    if(!c.contains(e.target))panel.classList.remove('show')
+  });
+  c.getSelected=()=>{
+    const selected=checks.filter(x=>x.checked).map(x=>x.value);
+    return !selected.length||selected.length===checks.length?null:selected
+  }
+}
+
+function rebuildDynamicFilters(){
+  const svc=document.getElementById('filterService').value;
+  const rows=RAW.filter(r=>!svc||svc==='__ALL__'||r.service===svc);
+  createCustomMulti('multi-partner',uniqueSorted('partner',rows));
+  createCustomMulti('multi-departure',uniqueSorted('departure',rows));
+  createCustomMulti('multi-arrival',uniqueSorted('arrival',rows));
+  if(FILTER_STATE)render()
+}
+
+function readFilterState(){
+  return{
+    svc:document.getElementById('filterService').value,
+    partners:document.getElementById('multi-partner').getSelected(),
+    deps:document.getElementById('multi-departure').getSelected(),
+    arrs:document.getElementById('multi-arrival').getSelected(),
+    search:document.getElementById('searchPartner').value.trim().toLowerCase()
+  }
+}
+
+function applyFilters(){
+  const cf=document.getElementById('dateFrom').value,
+    ct=document.getElementById('dateTo').value,
+    pf=document.getElementById('compareFrom').value,
+    pt=document.getElementById('compareTo').value,
+    msg=document.getElementById('dateValidation');
+  msg.textContent='';
+  if(!cf||!ct||!pf||!pt){
+    msg.textContent='Vui lòng chọn đủ 4 mốc ngày Current và Compare.';
+    return
+  }
+  if(cf>ct||pf>pt){
+    msg.textContent='Start Date phải nhỏ hơn hoặc bằng End Date.';
+    return
+  }
+  if(daysInclusive(cf,ct)!==daysInclusive(pf,pt)){
+    msg.textContent='Hai khoảng ngày phải có cùng số ngày.';
+    return
+  }
+  FILTER_STATE=readFilterState();
+  render()
+}
+
+function getFilteredData(from,to){
+  const s=FILTER_STATE||readFilterState();
+  return RAW.filter(r=>
+    (!from||r.partition_date>=from)&&
+    (!to||r.partition_date<=to)&&
+    (!s.svc||s.svc==='__ALL__'||r.service===s.svc)&&
+    (!s.partners||s.partners.includes(r.partner))&&
+    (!s.deps||s.deps.includes(r.departure))&&
+    (!s.arrs||s.arrs.includes(r.arrival))&&
+    (!s.search||[r.partner,r.route,r.departure,r.arrival].some(v=>String(v||'').toLowerCase().includes(s.search)))
+  )
+}
+
+function sum(rows,k){
+  return rows.reduce((a,r)=>a+(Number(r[k])||0),0)
+}
+
+function distinctCount(rows,fn){
+  return new Set(rows.map(fn).filter(v=>v!==null&&v!==undefined&&v!=='')).size
+}
+
+function metricValue(rows,metric){
+  return metric==='total_routes'?distinctCount(rows,r=>r.route):sum(rows,metric)
+}
+
+function fmtInt(v){
+  return Math.round(Number(v)||0).toLocaleString('en-US')
+}
+
+function fmtVnd(v){
+  return Math.round(Number(v)||0).toLocaleString('en-US')+' đ'
+}
+
+function fmtShort(v){
+  const a=Math.abs(v);
+  if(a>=1e9)return(v/1e9).toFixed(1)+'B';
+  if(a>=1e6)return(v/1e6).toFixed(1)+'M';
+  if(a>=1e3)return(v/1e3).toFixed(1)+'K';
+  return fmtInt(v)
+}
+
+function fmtPct(v){
+  return v===null?'New':(v>=0?'+':'')+(v*100).toFixed(1)+'%'
+}
+
+function fmtMetric(metric,v){
+  return metric==='total_gmv'?fmtVnd(v):fmtInt(v)
+}
+
+function escapeHtml(s){
+  return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+}
+
+function deltaInfo(cur,prev){
+  const diff=cur-prev,pct=prev===0?(cur>0?null:0):diff/prev;
+  return{diff,pct}
+}
+
+function getPeriods(){
+  return{
+    cf:document.getElementById('dateFrom').value,
+    ct:document.getElementById('dateTo').value,
+    pf:document.getElementById('compareFrom').value,
+    pt:document.getElementById('compareTo').value
+  }
+}
+
+function getTopN(){
+  return parseInt(document.getElementById('topN').value,10)||10
+}
+
+function groupRows(rows,keyFn,labelFn,metric){
+  const m=new Map();
+  rows.forEach(r=>{
+    const k=keyFn(r);
+    if(!m.has(k))m.set(k,{key:k,label:labelFn(r),rows:[]});
+    m.get(k).rows.push(r)
+  });
+  return [...m.values()].map(x=>({...x,value:metricValue(x.rows,metric)}))
+}
+
+function render(){
+  if(!FILTER_STATE)return;
+  const p=getPeriods(),
+    cur=getFilteredData(p.cf,p.ct),
+    prev=getFilteredData(p.pf,p.pt),
+    metric=document.getElementById('metricSelect').value,
+    label=METRIC_LABELS[metric],
+    n=getTopN();
+
+  renderCards(cur,prev);
+  renderTrend(cur,prev,metric,label);
+
+  renderRankings(
+    cur,prev,metric,label,n,
+    'partner',
+    'topPartnerChart',
+    'topPartnerTitle',
+    'trendPartnerChart',
+    'trendPartnerTitle',
+    'trendPartnerNote',
+    'Partner'
+  );
+
+  renderRankings(
+    cur,prev,metric,label,n,
+    'partnerRoute',
+    'topPartnerRouteChart',
+    'topPartnerRouteTitle',
+    'trendPartnerRouteChart',
+    'trendPartnerRouteTitle',
+    'trendPartnerRouteNote',
+    'Partner x Route'
+  );
+
+  renderTable(cur,prev)
+}
+
+
+function renderCards(cur,prev){
+  const defs=[
+    {
+      label:'Total Partner',
+      v:distinctCount(cur,r=>r.partner),
+      p:distinctCount(prev,r=>r.partner),
+      cls:'partner'
+    },
+    {
+      label:'Total Route',
+      v:distinctCount(cur,r=>r.route),
+      p:distinctCount(prev,r=>r.route)
+    },
+    {
+      label:'Total Order',
+      v:sum(cur,'total_orders'),
+      p:sum(prev,'total_orders')
+    },
+    {
+      label:'Total GMV',
+      v:sum(cur,'total_gmv'),
+      p:sum(prev,'total_gmv'),
+      cls:'gmv'
+    },
+    {
+      label:'Total Seat',
+      v:sum(cur,'total_seat'),
+      p:sum(prev,'total_seat'),
+      cls:'seat'
+    }
+  ];
+
+  document.getElementById('cards').innerHTML=defs.map(x=>{
+    const d=deltaInfo(x.v,x.p);
+
+    return `
+      <div class="card ${x.cls||''}">
+        <div class="label">${x.label}</div>
+        <div class="value">${fmtInt(x.v)}</div>
+        <div class="card-compare">
+          Compare: ${fmtInt(x.p)} ·
+          <span class="delta ${
+            d.pct===null?'new':
+            d.diff>0?'up':
+            d.diff<0?'down':'flat'
+          }">${fmtPct(d.pct)}</span>
+        </div>
+      </div>
+    `
+  }).join('')
+}
+
+
+function drawNoData(id,msg='No data'){
+  document.getElementById(id).innerHTML=`<div class="loading">${msg}</div>`
+}
+
+
+function renderTrend(cur,prev,metric,label){
+  const p=getPeriods(),
+    days=daysInclusive(p.cf,p.ct),
+    cm=new Map(),
+    pm=new Map();
+
+  cur.forEach(r=>{
+    if(!cm.has(r.partition_date))cm.set(r.partition_date,[]);
+    cm.get(r.partition_date).push(r)
+  });
+
+  prev.forEach(r=>{
+    if(!pm.has(r.partition_date))pm.set(r.partition_date,[]);
+    pm.get(r.partition_date).push(r)
+  });
+
+  document.getElementById('trendTitle').textContent=
+    `Trend by Order Date — ${label}`;
+
+  const dt=new google.visualization.DataTable();
+
+  dt.addColumn('string','Order Date');
+  dt.addColumn('number','Current');
+  dt.addColumn({type:'string',role:'tooltip'});
+  dt.addColumn('number','Compare');
+  dt.addColumn({type:'string',role:'tooltip'});
+
+  for(let i=0;i<days;i++){
+    const cd=addDays(p.cf,i),
+      pd=addDays(p.pf,i),
+      cv=metricValue(cm.get(cd)||[],metric),
+      pv=metricValue(pm.get(pd)||[],metric);
+
+    dt.addRow([
+      cd,
+      cv,
+      `Current ${cd}\n${label}: ${fmtMetric(metric,cv)}`,
+      pv,
+      `Compare ${pd}\n${label}: ${fmtMetric(metric,pv)}`
+    ])
+  }
+
+  new google.visualization.LineChart(
+    document.getElementById('trendChart')
+  ).draw(dt,{
+    legend:{
+      position:'top',
+      textStyle:{fontSize:11}
+    },
+    colors:['#4f46e5','#a5b4fc'],
+    lineWidth:2.5,
+    pointSize:4,
+    series:{
+      0:{lineWidth:3,pointSize:5},
+      1:{
+        lineWidth:2,
+        pointSize:3,
+        lineDashStyle:[5,3]
+      }
+    },
+    chartArea:{
+      width:'88%',
+      height:'70%'
+    },
+    vAxis:{
+      format:'short',
+      textStyle:{fontSize:10}
+    },
+    hAxis:{
+      textStyle:{fontSize:9},
+      slantedText:true,
+      slantedTextAngle:35
+    }
+  })
+}
+
+
+function entityGroups(rows, entity, metric) {
+  if (entity === 'partner') {
+    return groupRows(
+      rows,
+      r => r.partner,
+      r => r.partner,
+      metric
+    );
+  }
+
+  return groupRows(
+    rows,
+    r => `${r.partner}|||${r.route}`,
+    r => `${r.partner} x ${r.route}`,
+    metric
+  );
+}
+
+
+function renderRankings(
+  cur,
+  prev,
+  metric,
+  label,
+  n,
+  entity,
+  topId,
+  topTitleId,
+  trendId,
+  trendTitleId,
+  noteId,
+  entityLabel
+) {
+  const cg = entityGroups(cur, entity, metric);
+  const pg = entityGroups(prev, entity, metric);
+
+  const p = getPeriods();
+
+  const prevMap = new Map(
+    pg.map(x => [x.key, x.value])
+  );
+
+  const totalCurrent = cg.reduce(
+    (sum, x) => sum + x.value,
+    0
+  );
+
+  const top = [...cg]
+    .sort((a, b) => b.value - a.value)
+    .slice(0, n);
+
+  // =====================================================
+  // 1. TOP PARTNER / PARTNER X ROUTE BY VOLUME
+  // =====================================================
+
+  document.getElementById(topTitleId).textContent =
+    `Top ${n} ${entityLabel} by Volume — ${label}`;
+
+  if (!top.length) {
+    drawNoData(topId);
+  } else {
+
+    const data = [
+      [
+        'Entity',
+        label,
+        { role: 'annotation' },
+        { role: 'tooltip', type: 'string' }
+      ]
+    ];
+
+    top.forEach(x => {
+
+      const contribution = totalCurrent > 0
+        ? x.value / totalCurrent
+        : 0;
+
+      const tooltip =
+        `${x.label}\n` +
+        `Volume: ${fmtMetric(metric, x.value)}\n` +
+        `Contribution: ${(contribution * 100).toFixed(1)}%`;
+
+      data.push([
+        x.label,
+        x.value,
+        fmtShort(x.value),
+        tooltip
+      ]);
+
+    });
+
+    new google.visualization.BarChart(
+      document.getElementById(topId)
+    ).draw(
+      google.visualization.arrayToDataTable(data),
+      {
+        legend: 'none',
+        colors: ['#4f46e5'],
+
+        chartArea: {
+          left: entity === 'partnerRoute' ? '43%' : '35%',
+          right: '12%',
+          top: 12,
+          bottom: 35,
+          width: entity === 'partnerRoute' ? '45%' : '55%',
+          height: '82%'
+        },
+
+        bar: {
+          groupWidth: '62%'
+        },
+
+        hAxis: {
+          format: 'short',
+          textStyle: {
+            fontSize: 10
+          },
+          minValue: 0
+        },
+
+        vAxis: {
+          textStyle: {
+            fontSize: entity === 'partnerRoute' ? 10 : 11
+          },
+          textPosition: 'out',
+          maxTextLines: 1
+        },
+
+        annotations: {
+          alwaysOutside: true,
+          textStyle: {
+            fontSize: 10
+          }
+        },
+
+        tooltip: {
+          isHtml: false,
+          textStyle: {
+            fontSize: 11
+          }
+        },
+
+        height: 360
+      }
+    );
+
+  }
+
+
+  // =====================================================
+  // 2. TOP TRENDING PARTNER / PARTNER X ROUTE
+  // =====================================================
+
+  document.getElementById(trendTitleId).textContent =
+    `Top ${n} Trending ${entityLabel} — ${label}`;
+
+  document.getElementById(noteId).textContent =
+    `Current ${p.cf} → ${p.ct} vs Compare ${p.pf} → ${p.pt}; ranked by growth.`;
+
+  const trend = top.map(x => {
+
+    const pv = prevMap.get(x.key) || 0;
+    const d = deltaInfo(x.value, pv);
+
+    return {
+      ...x,
+      prev: pv,
+      pct: d.pct,
+      diff: d.diff
+    };
+
+  }).sort((a, b) => {
+
+    const av = a.pct === null ? -Infinity : a.pct;
+    const bv = b.pct === null ? -Infinity : b.pct;
+
+    return bv - av;
+
+  });
+
+
+  if (!trend.length) {
+
+    drawNoData(trendId);
+
+  } else {
+
+    const data = [
+      [
+        'Entity',
+        'Growth',
+        { role: 'annotation' },
+        { role: 'style' },
+        { role: 'tooltip', type: 'string' }
+      ]
+    ];
+
+    trend.forEach(x => {
+
+      const val = x.pct === null ? 0 : x.pct;
+
+      const color =
+        x.pct === null || x.pct >= 0
+          ? '#059669'
+          : '#dc2626';
+
+      const tooltip =
+        `${x.label}\n` +
+        `Current: ${fmtMetric(metric, x.value)}\n` +
+        `Compare: ${fmtMetric(metric, x.prev)}\n` +
+        `Absolute change: ${fmtMetric(metric, x.diff)}\n` +
+        `Growth: ${fmtPct(x.pct)}`;
+
+      data.push([
+        x.label,
+        val,
+        fmtPct(x.pct),
+        'color:' + color,
+        tooltip
+      ]);
+
+    });
+
+    new google.visualization.BarChart(
+      document.getElementById(trendId)
+    ).draw(
+      google.visualization.arrayToDataTable(data),
+      {
+        legend: 'none',
+
+        chartArea: {
+          left: entity === 'partnerRoute' ? '43%' : '35%',
+          right: '12%',
+          top: 12,
+          bottom: 35,
+          width: entity === 'partnerRoute' ? '45%' : '55%',
+          height: '82%'
+        },
+
+        bar: {
+          groupWidth: '62%'
+        },
+
+        hAxis: {
+          format: 'percent',
+          textStyle: {
+            fontSize: 10
+          },
+          viewWindow: {
+            min: -1
+          }
+        },
+
+        vAxis: {
+          textStyle: {
+            fontSize: entity === 'partnerRoute' ? 10 : 11
+          },
+          textPosition: 'out',
+          maxTextLines: 1
+        },
+
+        annotations: {
+          alwaysOutside: true,
+          textStyle: {
+            fontSize: 10
+          }
+        },
+
+        tooltip: {
+          isHtml: false,
+          textStyle: {
+            fontSize: 11
+          }
+        },
+
+        height: 360
+      }
+    );
+
+  }
+
+}
+
+
+function addDerived(x){
+  const o=x.total_orders||0,
+    s=x.total_seat||0,
+    g=x.total_gmv||0;
+
+  x.aov=o?g/o:0;
+  x.seat_per_order=o?s/o:0;
+  x.gmv_per_seat=s?g/s:0;
+
+  return x
+}
+
+
+function renderTable(cur,prev){
+  const keyFn=r=>[
+    r.service,
+    r.partner,
+    r.departure,
+    r.arrival,
+    r.route
+  ].join('|||');
+
+  const agg=rows=>{
+    const m=new Map();
+
+    rows.forEach(r=>{
+      const k=keyFn(r);
+
+      if(!m.has(k)){
+        m.set(k,{
+          service:r.service,
+          partner:r.partner,
+          departure:r.departure,
+          arrival:r.arrival,
+          route:r.route,
+          total_orders:0,
+          total_seat:0,
+          total_gmv:0
+        })
+      }
+
+      const x=m.get(k);
+
+      x.total_orders+=Number(r.total_orders)||0;
+      x.total_seat+=Number(r.total_seat)||0;
+      x.total_gmv+=Number(r.total_gmv)||0
+    });
+
+    return m
+  };
+
+  const cm=agg(cur),
+    pm=agg(prev),
+    keys=[...new Set([...cm.keys(),...pm.keys()])];
+
+  const data=keys.map(k=>{
+    const c=addDerived(
+      cm.get(k)||{
+        service:'',
+        partner:'',
+        departure:'',
+        arrival:'',
+        route:'',
+        total_orders:0,
+        total_seat:0,
+        total_gmv:0
+      }
+    );
+
+    const p=addDerived(
+      pm.get(k)||{
+        total_orders:0,
+        total_seat:0,
+        total_gmv:0
+      }
+    );
+
+    return{
+      ...c,
+      _compare:p
+    }
+  });
+
+  data.sort((a,b)=>{
+    const va=a[sortKey]??'',
+      vb=b[sortKey]??'';
+
+    return typeof va==='string'
+      ?sortDir*String(va).localeCompare(String(vb))
+      :sortDir*((Number(va)||0)-(Number(vb)||0))
+  });
+
+  const cols=[
+    {k:'service',l:'Service'},
+    {k:'partner',l:'Partner'},
+    {k:'route',l:'Route'},
+    {k:'total_orders',l:'Total Order'},
+    {k:'total_seat',l:'Total Seat'},
+    {k:'total_gmv',l:'Total GMV'},
+    {k:'aov',l:'AOV'},
+    {k:'seat_per_order',l:'Seat / Order'},
+    {k:'gmv_per_seat',l:'GMV / Seat'}
+  ];
+
+  document.getElementById('tableHead').innerHTML=
+    cols.map(c=>
+      `<th onclick="onSort('${c.k}')">${c.l} ${sortKey===c.k?(sortDir>0?'▲':'▼'):''}</th>`
+    ).join('');
+
+  document.getElementById('tableBody').innerHTML=
+    data.map(r=>
+      '<tr>'+
+      cols.map(c=>{
+        if(['service','partner','route'].includes(c.k)){
+          return `<td>${escapeHtml(r[c.k]||'')}</td>`
+        }
+
+        const v=Number(r[c.k])||0,
+          pv=Number(r._compare[c.k])||0,
+          fmt=['total_gmv','aov','gmv_per_seat'].includes(c.k)
+            ?fmtVnd
+            :(c.k==='seat_per_order'
+              ?x=>Number(x).toFixed(2)
+              :fmtInt),
+          d=deltaInfo(v,pv),
+          cls=d.pct===null
+            ?'new'
+            :d.diff>0
+              ?'up'
+              :d.diff<0
+                ?'down'
+                :'flat',
+          arrow=d.diff>0
+            ?'▲'
+            :d.diff<0
+              ?'▼'
+              :'●',
+          tip=`Current: ${fmt(v)}\nCompare: ${fmt(pv)}\nChange: ${fmt(d.diff)}\nGrowth: ${fmtPct(d.pct)}`;
+
+        return `
+          <td class="num">
+            <div class="metric-cell" title="${escapeHtml(tip)}">
+              <span class="value">${fmt(v)}</span>
+              <span class="delta ${cls}">${arrow} ${fmtPct(d.pct)}</span>
+            </div>
+          </td>
+        `
+      }).join('')+
+      '</tr>'
+    ).join('')||
+    '<tr><td colspan="9" class="loading">No data</td></tr>'
+}
+
+
+function onSort(k){
+  if(sortKey===k){
+    sortDir=-sortDir
+  }else{
+    sortKey=k;
+    sortDir=-1
+  }
+
+  render()
+}
+</script>
+</body>
+</html>

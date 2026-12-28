@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <script src="https://www.gstatic.com/charts/loader.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 0; padding: 16px;
+      background: #f4f6f8; color: #1f2937; font-size: 13px;
+    }
+    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    h2 { margin: 0; font-size: 20px; }
+    .cache-info { font-size: 11px; color: #6b7280; display: flex; align-items: center; gap: 8px; }
+    .cache-info button {
+      padding: 6px 14px; background: #6b7280; color: #fff; border: none;
+      border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500;
+    }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+      background: #fff; padding: 12px 16px; border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 140px; }
+    .field label { font-size: 11px; font-weight: 600; color: #374151; }
+    .field input[type=date], .field select {
+      padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 12px;
+      background: #fff;
+    }
+    .field select { min-width: 140px; }
+
+    .custom-multi { position: relative; min-width: 160px; }
+    .custom-multi .display-box {
+      padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 8px;
+      background: #fff; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: space-between;
+      min-height: 34px;
+    }
+    .custom-multi .display-box:hover { border-color: #9ca3af; }
+    .custom-multi .display-box .summary { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .custom-multi .display-box .arrow { font-size: 10px; color: #6b7280; margin-left: 6px; }
+    .custom-multi .dropdown-panel {
+      position: absolute; top: 100%; left: 0; z-index: 100;
+      background: #fff; border: 1px solid #d1d5db; border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15); width: 100%; max-height: 280px; overflow: auto;
+      display: none; margin-top: 2px;
+    }
+    .custom-multi .dropdown-panel.show { display: block; }
+    .custom-multi .option-item {
+      padding: 7px 10px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12px;
+    }
+    .custom-multi .option-item:hover { background: #f3f4f6; }
+    .custom-multi .option-item input[type=checkbox] { margin: 0; accent-color: #4f46e5; }
+    .custom-multi .option-item.all { font-weight: 600; border-bottom: 1px solid #e5e7eb; margin-bottom: 4px; padding-bottom: 8px; }
+    .custom-multi .selected-count { font-size: 11px; color: #6b7280; margin-left: 6px; }
+
+    button.apply {
+      padding: 8px 18px; background: #4f46e5; color: #fff; border: none;
+      border-radius: 8px; cursor: pointer; font-weight: 600; height: 36px;
+    }
+    button.apply:hover { background: #4338ca; }
+
+    .cards { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .card {
+      flex: 1; min-width: 135px; background: #fff; border-radius: 8px;
+      padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .card .label { font-size: 11px; color: #6b7280; margin-bottom: 4px; }
+    .card .value { font-size: 18px; font-weight: 700; }
+    .card.gmv .value { color: #4f46e5; }
+    .card.revenue .value { color: #059669; }
+    .card.burn .value { color: #dc2626; }
+
+    .charts-row { display: flex; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+    .chart-box {
+      background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      padding: 10px; flex: 1; min-width: 320px;
+    }
+    .chart-box h3 { margin: 2px 0 6px; font-size: 13px; color: #374151; }
+    .chart-inner { width: 100%; height: 260px; }
+
+    table {
+    width: 100%; border-collapse: collapse; background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1); font-size: 12px;
+    }
+    thead th {
+      background: #4f46e5; color: #fff; padding: 9px 8px; text-align: left;
+      position: sticky; top: 0; cursor: pointer; white-space: nowrap;
+      z-index: 2;
+    }
+    tbody td { padding: 7px 8px; border-bottom: 1px solid #f0f0f0; }
+    tbody tr:hover { background: #f8fafc; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .loading { text-align: center; padding: 35px; color: #9ca3af; }
+  </style>
+</head>
+<body>
+  <div class="header-row">
+    <h2>Promotion Analytics Dashboard</h2>
+    <div class="cache-info">
+      <span id="cacheTime">Loading data...</span>
+      <button id="refreshBtn" onclick="manualRefresh()">🔄 Refresh Data</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="field">
+      <label>From Date</label>
+      <input type="date" id="dateFrom">
+    </div>
+    <div class="field">
+      <label>To Date</label>
+      <input type="date" id="dateTo">
+    </div>
+    <div class="field">
+      <label>Service</label>
+      <select id="filterService"></select>
+    </div>
+
+    <div class="field">
+      <label>Segment</label>
+      <div id="multi-segment" class="custom-multi"></div>
+    </div>
+    <div class="field">
+      <label>Order Value Group</label>
+      <div id="multi-value" class="custom-multi"></div>
+    </div>
+    <div class="field">
+      <label>Window Booking Group</label>
+      <div id="multi-window" class="custom-multi"></div>
+    </div>
+    <div class="field">
+      <label>Promo</label>
+      <div id="multi-promo" class="custom-multi"></div>
+    </div>
+
+    <div class="field metric-field">
+      <label>Metrics</label>
+      <select id="metricSelect">
+        <option value="total_orders" selected>Total Order</option>
+        <option value="total_gmv">Total GMV</option>
+        <option value="total_revenue">Total Revenue</option>
+        <option value="aov">AOV</option>
+        <option value="pct_revenue">%Revenue</option>
+        <option value="pct_burn">%Burn</option>
+        <option value="cm1">%CM1</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>&nbsp;</label>
+      <button class="apply" onclick="render()">Apply</button>
+    </div>
+  </div>
+
+  <div class="cards" id="cards"></div>
+
+  <div class="charts-row">
+    <div class="chart-box" style="flex-basis: 100%;">
+      <h3 id="trendTitle">Trend by Date</h3>
+      <div class="chart-inner" id="trendChart"></div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-box" style="flex-basis: 100%;">
+      <h3 id="valueTitle">By Order Value Group</h3>
+      <div class="chart-inner" id="valueChart"></div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-box">
+      <h3 id="segmentTitle">By Segment</h3>
+      <div class="chart-inner" id="segmentChart"></div>
+    </div>
+    <div class="chart-box">
+      <h3 id="windowTitle">By Window Booking Group</h3>
+      <div class="chart-inner" id="windowChart"></div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:8px; font-weight:600; color:#374151;">Promotion Tracking Table</div>
+  <div style="max-height: 420px; overflow: auto; border-radius: 8px;">
+    <table id="dataTable">
+      <thead><tr id="tableHead"></tr></thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+<script>
+google.charts.load('current', { packages: ['corechart'] });
+
+let RAW = [];
+let sortKey = 'total_orders';
+let sortDir = -1;
+
+const METRIC_LABELS = {
+  total_orders: 'Total Order', total_gmv: 'Total GMV', total_revenue: 'Total Revenue',
+  aov: 'AOV', pct_revenue: '%Revenue', pct_burn: '%Burn', cm1: '%CM1'
+};
+const PCT_METRICS = ['pct_revenue', 'pct_burn', 'cm1'];
+const MONEY_METRICS = ['total_gmv', 'total_revenue', 'total_burn', 'aov'];
+const MAIN_PCT_METRICS = ['total_orders', 'total_gmv', 'total_revenue'];
+
+google.charts.setOnLoadCallback(() => { if (RAW.length) render(); });
+
+google.script.run.withSuccessHandler(onDataLoaded).withFailureHandler(onError).getSheetData();
+
+function onError(err) {
+  document.getElementById('tableBody').innerHTML = '<tr><td class="loading">Error: ' + (err && err.message ? err.message : err) + '</td></tr>';
+}
+
+function onDataLoaded(payload) {
+  RAW = payload.rows || [];
+  updateCacheTimeLabel(payload.generatedAt);
+  buildServiceOptions();
+  setDefaultDateRange();
+  rebuildDynamicFilters();
+  render();
+}
+
+function updateCacheTimeLabel(iso) {
+  document.getElementById('cacheTime').innerText = iso 
+    ? 'Last updated: ' + new Date(iso).toLocaleString('en-US') 
+    : 'No cache';
+}
+
+function manualRefresh() {
+  const btn = document.getElementById('refreshBtn');
+
+  btn.disabled = true;
+  btn.innerText = '⏳ Running BigQuery...';
+
+  google.script.run
+    .withSuccessHandler(payload => {
+      btn.disabled = false;
+      btn.innerText = '🔄 Refresh Data';
+      // Use the newly queried data immediately; no second server request.
+      onDataLoaded(payload);
+    })
+    .withFailureHandler(err => {
+      btn.disabled = false;
+      btn.innerText = '🔄 Refresh Data';
+      onError(err);
+    })
+    .refreshDashboardCache();
+}
+
+function setDefaultDateRange() {
+  if (!RAW.length) return;
+  const dates = RAW.map(r => r.partition_date).filter(Boolean).sort();
+  const maxStr = dates[dates.length - 1];
+  const maxD = new Date(maxStr);
+  const minD = new Date(maxD); minD.setDate(minD.getDate() - 6);
+  document.getElementById('dateTo').value = fmtDate(maxD);
+  document.getElementById('dateFrom').value = fmtDate(minD);
+}
+
+function fmtDate(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function uniqueSorted(field, rows = RAW) {
+  return [...new Set(rows.map(r => r[field]))].filter(Boolean).sort();
+}
+
+function buildServiceOptions() {
+  const sel = document.getElementById('filterService');
+  const services = uniqueSorted('service');
+  sel.innerHTML = '';
+  services.forEach(s => {
+    const o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o);
+  });
+  if (services.includes('Flight')) sel.value = 'Flight';
+  else if (services.length) sel.value = services[0];
+  sel.addEventListener('change', rebuildDynamicFilters);
+  document.getElementById('dateFrom').addEventListener('change', rebuildDynamicFilters);
+  document.getElementById('dateTo').addEventListener('change', rebuildDynamicFilters);
+}
+
+function getBaseData() {
+  const from = document.getElementById('dateFrom').value;
+  const to = document.getElementById('dateTo').value;
+  const svc = document.getElementById('filterService').value;
+  return RAW.filter(r => 
+    (!from || r.partition_date >= from) && 
+    (!to || r.partition_date <= to) && 
+    (!svc || svc === '__ALL__' || r.service === svc)
+  );
+}
+
+// ===== Custom Multi Select =====
+function createCustomMulti(containerId, options, onChange) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+
+  const displayBox = document.createElement('div');
+  displayBox.className = 'display-box';
+  const summarySpan = document.createElement('span');
+  summarySpan.className = 'summary';
+  const arrow = document.createElement('span');
+  arrow.className = 'arrow';
+  arrow.innerHTML = '▼';
+  displayBox.appendChild(summarySpan);
+  displayBox.appendChild(arrow);
+
+  const panel = document.createElement('div');
+  panel.className = 'dropdown-panel';
+
+  const allItem = document.createElement('div');
+  allItem.className = 'option-item all';
+  const allCheck = document.createElement('input');
+  allCheck.type = 'checkbox';
+  allCheck.id = containerId + '-all';
+  const allLabel = document.createElement('label');
+  allLabel.htmlFor = allCheck.id;
+  allLabel.textContent = 'All';
+  allItem.appendChild(allCheck);
+  allItem.appendChild(allLabel);
+  panel.appendChild(allItem);
+
+  const optionsDiv = document.createElement('div');
+  const checkboxes = [];
+
+  options.forEach(val => {
+    const item = document.createElement('div');
+    item.className = 'option-item';
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.value = val;
+    checkboxes.push(check);
+
+    const lbl = document.createElement('label');
+    lbl.textContent = val;
+    item.appendChild(check);
+    item.appendChild(lbl);
+    optionsDiv.appendChild(item);
+
+    item.onclick = (e) => {
+      if (e.target.tagName !== 'INPUT') check.checked = !check.checked;
+      syncAllCheckbox();
+      updateSummary();
+      if (onChange) onChange();
+    };
+    check.onchange = () => {
+      syncAllCheckbox();
+      updateSummary();
+      if (onChange) onChange();
+    };
+  });
+  panel.appendChild(optionsDiv);
+
+  container.appendChild(displayBox);
+  container.appendChild(panel);
+
+  function syncAllCheckbox() {
+    const checkedCount = checkboxes.filter(c => c.checked).length;
+    allCheck.checked = (checkedCount === options.length);
+  }
+
+  function updateSummary() {
+    const checkedCount = checkboxes.filter(c => c.checked).length;
+    if (checkedCount === 0 || checkedCount === options.length) {
+      summarySpan.innerHTML = `All <span class="selected-count">(${options.length})</span>`;
+    } else {
+      summarySpan.innerHTML = `${checkedCount} selected <span class="selected-count">(${checkedCount}/${options.length})</span>`;
+    }
+  }
+
+  allCheck.onchange = () => {
+    const isChecked = allCheck.checked;
+    checkboxes.forEach(c => c.checked = isChecked);
+    updateSummary();
+    if (onChange) onChange();
+  };
+
+  allCheck.checked = true;
+  checkboxes.forEach(c => c.checked = true);
+  updateSummary();
+
+  displayBox.onclick = (e) => {
+    e.stopImmediatePropagation();
+    const isOpen = panel.classList.contains('show');
+    document.querySelectorAll('.dropdown-panel.show').forEach(p => p.classList.remove('show'));
+    if (!isOpen) panel.classList.add('show');
+  };
+
+  document.addEventListener('click', (e) => {
+    if (!container.contains(e.target)) panel.classList.remove('show');
+  });
+
+  container.getSelected = () => {
+    const checked = checkboxes.filter(c => c.checked).map(c => c.value);
+    if (checked.length === 0 || checked.length === options.length) return null;
+    return checked;
+  };
+
+  return container;
+}
+// ===== End Custom Multi =====
+
+function rebuildDynamicFilters() {
+  const base = getBaseData();
+
+  const segOpts = uniqueSorted('segment', base);
+  const valOpts = uniqueSorted('order_value_group', base);
+  const winOpts = uniqueSorted('window_booking_group', base);
+
+  const promoMap = new Map();
+  base.forEach(r => {
+    const k = r.promo_title || 'N/A';
+    if (!promoMap.has(k)) promoMap.set(k, {k, orders: 0});
+    promoMap.get(k).orders += r.total_orders || 0;
+  });
+  const promoOpts = Array.from(promoMap.values()).sort((a,b)=>b.orders-a.orders).map(p => p.k);
+
+  createCustomMulti('multi-segment', segOpts, render);
+  createCustomMulti('multi-value', valOpts, render);
+  createCustomMulti('multi-window', winOpts, render);
+  createCustomMulti('multi-promo', promoOpts, render);
+}
+
+function getFilteredData() {
+  const from = document.getElementById('dateFrom').value;
+  const to = document.getElementById('dateTo').value;
+  const svc = document.getElementById('filterService').value;
+
+  const segs = document.getElementById('multi-segment').getSelected();
+  const vals = document.getElementById('multi-value').getSelected();
+  const wins = document.getElementById('multi-window').getSelected();
+  const promos = document.getElementById('multi-promo').getSelected();
+
+  return RAW.filter(r =>
+    (!from || r.partition_date >= from) &&
+    (!to || r.partition_date <= to) &&
+    (!svc || svc === '__ALL__' || r.service === svc) &&
+    (!segs || segs.includes(r.segment)) &&
+    (!vals || vals.includes(r.order_value_group)) &&
+    (!wins || wins.includes(r.window_booking_group)) &&
+    (!promos || promos.includes(r.promo_title))
+  );
+}
+
+function withMetrics(g) {
+  g.pct_revenue = g.total_gmv ? g.total_revenue / g.total_gmv : 0;
+  g.pct_burn = g.total_gmv ? g.total_burn / g.total_gmv : 0;
+  g.cm1 = g.pct_revenue - g.pct_burn;           // %CM1 = %Revenue - %Burn
+  g.aov = g.total_orders ? g.total_gmv / g.total_orders : 0;
+  return g;
+}
+
+function aggregateBy(rows, fields) {
+  const m = new Map();
+  rows.forEach(r => {
+    const k = fields.map(f => r[f]).join('|');
+    if (!m.has(k)) {
+      const b = {}; fields.forEach(f => b[f] = r[f]);
+      b.total_orders = b.total_gmv = b.total_revenue = b.total_burn = 0;
+      m.set(k, b);
+    }
+    const g = m.get(k);
+    g.total_orders += r.total_orders||0; g.total_gmv += r.total_gmv||0;
+    g.total_revenue += r.total_revenue||0; g.total_burn += r.total_burn||0;
+  });
+  return [...m.values()].map(withMetrics);
+}
+
+function sum(rows, k) { return rows.reduce((a,r) => a + (r[k]||0), 0); }
+function fmtInt(v){return Math.round(v).toLocaleString('en-US');}
+function fmtVnd(v){return Math.round(v).toLocaleString('en-US') + ' đ';}
+function fmtPct(v){return (v*100).toFixed(1) + '%';}
+function fmtShort(v){
+  const a = Math.abs(v);
+  if(a>=1e9) return (v/1e9).toFixed(1)+'B';
+  if(a>=1e6) return (v/1e6).toFixed(1)+'M';
+  if(a>=1e3) return (v/1e3).toFixed(1)+'K';
+  return Math.round(v).toLocaleString('en-US');
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function render() {
+  const f = getFilteredData();
+  const m = document.getElementById('metricSelect').value;
+  const lbl = METRIC_LABELS[m];
+  renderCards(f);
+  renderTrend(f, m, lbl);
+  renderValue(f, m, lbl);
+  renderSegment(f, m, lbl);
+  renderWindow(f, m, lbl);
+  renderTable(f);
+}
+
+function renderCards(rows) {
+  const o = sum(rows,'total_orders'), g = sum(rows,'total_gmv'), r = sum(rows,'total_revenue'), b = sum(rows,'total_burn');
+  const pr = g ? r/g : 0, pb = g ? b/g : 0;
+  const cm1 = pr - pb;                              // %CM1
+  const aov = o ? g/o : 0;
+  const promoCount = new Set(
+    rows
+      .map(x => x.promo_title)
+      .filter(p => p && !p.includes('+') && p.trim().toLowerCase() !== 'no promo')
+  ).size;
+
+
+  document.getElementById('cards').innerHTML = `
+    <div class="card"><div class="label">Total Promo</div><div class="value">${promoCount}</div></div>
+    <div class="card"><div class="label">Total Order</div><div class="value">${fmtInt(o)}</div></div>
+    <div class="card gmv"><div class="label">Total GMV</div><div class="value">${fmtVnd(g)}</div></div>
+    <div class="card revenue"><div class="label">Total Revenue</div><div class="value">${fmtVnd(r)}</div></div>
+    <div class="card burn"><div class="label">Total Burn</div><div class="value">${fmtVnd(b)}</div></div>
+    <div class="card"><div class="label">AOV</div><div class="value">${fmtVnd(aov)}</div></div>
+    <div class="card"><div class="label">%Revenue</div><div class="value">${fmtPct(pr)}</div></div>
+    <div class="card"><div class="label">%Burn</div><div class="value">${fmtPct(pb)}</div></div>
+    <div class="card"><div class="label">%CM1</div><div class="value">${fmtPct(cm1)}</div></div>
+  `;
+}
+
+function renderTrend(rows, metric, label) {
+  document.getElementById('trendTitle').innerText = `Trend by Date — ${label}`;
+  const byDate = aggregateBy(rows, ['partition_date']).sort((a,b)=>a.partition_date.localeCompare(b.partition_date));
+  if(!byDate.length){ document.getElementById('trendChart').innerHTML='<div class="loading">No data</div>'; return; }
+
+  const total = byDate.reduce((s,d)=>s+(d[metric]||0),0);
+  const avg = total / byDate.length;
+
+  const dataArr = [['Date', label, {role:'annotation'}, 'Average']];
+  byDate.forEach(d => {
+    const val = d[metric] || 0;
+    let ann = PCT_METRICS.includes(metric) ? fmtPct(val) : fmtShort(val);
+    dataArr.push([d.partition_date, val, ann, avg]);
+  });
+
+  const data = google.visualization.arrayToDataTable(dataArr);
+  const options = {
+    legend: {position:'top', textStyle:{fontSize:11}},
+    colors: ['#4f46e5', '#9ca3af'],
+    lineWidth: 2.5,
+    pointSize: 5,
+    chartArea: {width:'88%', height:'75%'},
+    vAxis: {format: PCT_METRICS.includes(metric) ? 'percent' : 'short', textStyle:{fontSize:10}},
+    hAxis: {textStyle:{fontSize:10}},
+    series: {
+      0: {lineWidth:2.5, pointSize:5},
+      1: {lineDashStyle:[4,2], lineWidth:1.5, pointSize:0, color:'#9ca3af'}
+    },
+    annotations: {alwaysOutside:false, textStyle:{fontSize:9, color:'#374151', auraColor:'none'}}
+  };
+
+  new google.visualization.ComboChart(document.getElementById('trendChart')).draw(data, options);
+}
+
+function renderValue(rows, metric, label) {
+  document.getElementById('valueTitle').innerText = `By Order Value Group — ${label}`;
+
+  const isPareto = MAIN_PCT_METRICS.includes(metric); // total_orders, total_gmv, total_revenue
+  let data = aggregateBy(rows, ['order_value_group']);
+
+  // Giữ nguyên thứ tự đã đặt sẵn, không sort theo giá trị
+  data.sort((a,b) => a.order_value_group.localeCompare(b.order_value_group));
+
+  if(!data.length){document.getElementById('valueChart').innerHTML='<div class="loading">No data</div>';return;}
+
+  const grand = data.reduce((s,g)=>s+(g[metric]||0),0);
+
+  if (isPareto) {
+    // ==== Pareto chart: Bar (có số) + Cumulative % line (trục phụ, không số) ====
+    let cumulative = 0;
+    const arr = [['Order Value', label, {role:'annotation'}, 'Cumulative %']];
+    data.forEach(g => {
+      const v = g[metric]||0;
+      cumulative += v;
+      const cumPct = grand > 0 ? cumulative / grand : 0;
+      arr.push([g.order_value_group, v, fmtShort(v), cumPct]);
+    });
+
+    const dt = google.visualization.arrayToDataTable(arr);
+    const opt = {
+      legend:{position:'top', textStyle:{fontSize:11}},
+      colors:['#4f46e5', '#f59e0b'],
+      chartArea:{width:'78%',height:'68%'},
+      vAxes: {
+        0: {format:'short', textStyle:{fontSize:10}},
+        1: {format:'percent', textStyle:{fontSize:10}, minValue:0, maxValue:1}
+      },
+      hAxis:{textStyle:{fontSize:10}},
+      seriesType: 'bars',
+      series: {
+        0: {type:'bars', targetAxisIndex:0},
+        1: {type:'line', targetAxisIndex:1, lineWidth:2.5, pointSize:4, color:'#f59e0b'}
+      },
+      annotations: {alwaysOutside:true, textStyle:{fontSize:10, color:'#374151'}}
+    };
+    new google.visualization.ComboChart(document.getElementById('valueChart')).draw(dt, opt);
+
+  } else {
+    // ==== Chart mặc định (giữ nguyên như cũ) ====
+    const arr = [['Order Value', label, {role:'annotation'}]];
+    data.forEach(g => {
+      const v = g[metric]||0;
+      let ann = fmtShort(v);
+      if (PCT_METRICS.includes(metric)) ann = fmtPct(v);
+      arr.push([g.order_value_group, v, ann]);
+    });
+
+    const dt = google.visualization.arrayToDataTable(arr);
+    const opt = {
+      legend:'none', colors:['#4f46e5'],
+      chartArea:{width:'82%',height:'68%'},
+      vAxis:{format: PCT_METRICS.includes(metric)?'percent':'short', textStyle:{fontSize:10}},
+      hAxis:{textStyle:{fontSize:10}},
+      annotations:{alwaysOutside:true, textStyle:{fontSize:10}}
+    };
+    new google.visualization.ColumnChart(document.getElementById('valueChart')).draw(dt, opt);
+  }
+}
+
+function renderSegment(rows, metric, label) {
+  document.getElementById('segmentTitle').innerText = `By Segment — ${label}`;
+  const data = aggregateBy(rows, ['segment']).sort((a,b)=>a.segment.localeCompare(b.segment));
+  if(!data.length){document.getElementById('segmentChart').innerHTML='<div class="loading">No data</div>';return;}
+
+  const grand = data.reduce((s,g)=>s+(g[metric]||0),0);
+  const arr = [['Segment', label, {role:'annotation'}]];
+  data.forEach(g => {
+    const v = g[metric]||0;
+    let ann = fmtShort(v);
+    if (MAIN_PCT_METRICS.includes(metric) && grand>0) ann = `${fmtShort(v)} (${(v/grand*100).toFixed(1)}%)`;
+    else if (PCT_METRICS.includes(metric)) ann = fmtPct(v);
+    arr.push([g.segment, v, ann]);
+  });
+
+  const dt = google.visualization.arrayToDataTable(arr);
+  const opt = {
+    legend:'none', colors:['#dc2626'],
+    chartArea:{width:'82%',height:'68%'},
+    vAxis:{
+      format: PCT_METRICS.includes(metric)?'percent':'short',
+      textStyle:{fontSize:10},
+      viewWindow: { min: 0 },     
+      viewWindowMode: 'explicit'   
+    },
+    hAxis:{textStyle:{fontSize:10}},
+    annotations:{alwaysOutside:true, textStyle:{fontSize:10}}
+  };
+  new google.visualization.ColumnChart(document.getElementById('segmentChart')).draw(dt, opt);
+}
+
+function renderWindow(rows, metric, label) {
+  document.getElementById('windowTitle').innerText = `By Window Booking Group — ${label}`;
+  const data = aggregateBy(rows, ['window_booking_group']).sort((a,b)=>a.window_booking_group.localeCompare(b.window_booking_group));
+  if(!data.length){document.getElementById('windowChart').innerHTML='<div class="loading">No data</div>';return;}
+
+  const grand = data.reduce((s,g)=>s+(g[metric]||0),0);
+  const arr = [['Window', label, {role:'annotation'}]];
+  data.forEach(g => {
+    const v = g[metric]||0;
+    let ann = fmtShort(v);
+    if (MAIN_PCT_METRICS.includes(metric) && grand>0) ann = `${fmtShort(v)} (${(v/grand*100).toFixed(1)}%)`;
+    else if (PCT_METRICS.includes(metric)) ann = fmtPct(v);
+    arr.push([g.window_booking_group, v, ann]);
+  });
+
+  const dt = google.visualization.arrayToDataTable(arr);
+  const opt = {
+    legend:'none', colors:['#059669'],
+    chartArea:{width:'82%',height:'68%'},
+    vAxis:{format: PCT_METRICS.includes(metric)?'percent':'short', textStyle:{fontSize:10}},
+    hAxis:{textStyle:{fontSize:10}},
+    annotations:{alwaysOutside:true, textStyle:{fontSize:10}}
+  };
+  new google.visualization.ColumnChart(document.getElementById('windowChart')).draw(dt, opt);
+}
+
+function renderTable(rows) {
+  const byP = aggregateBy(rows, ['level1','level2','promo_title']);
+  const cols = [
+    {k:'level1',l:'Level 1'}, {k:'level2',l:'Level 2'}, {k:'promo_title',l:'Promo Title'},
+    {k:'total_orders',l:'Total Order'}, {k:'total_gmv',l:'Total GMV'}, {k:'aov',l:'AOV'},
+    {k:'total_revenue',l:'Total Revenue'}, {k:'total_burn',l:'Total Burn'},
+    {k:'pct_revenue',l:'%Revenue'}, {k:'pct_burn',l:'%Burn'}, {k:'cm1',l:'%CM1'}
+  ];
+
+  byP.sort((a,b) => {
+    const va=a[sortKey], vb=b[sortKey];
+    return (typeof va==='string') ? sortDir*va.localeCompare(vb) : sortDir*((va||0)-(vb||0));
+  });
+
+  document.getElementById('tableHead').innerHTML = cols.map(c => 
+    `<th onclick="onSort('${c.k}')">${c.l} ${sortKey===c.k ? (sortDir>0?'▲':'▼') : ''}</th>`).join('');
+
+  document.getElementById('tableBody').innerHTML = byP.map(r => 
+    '<tr>' + cols.map(c => {
+      const v = r[c.k];
+      if (['level1','level2','promo_title'].includes(c.k)) return `<td>${escapeHtml(v||'')}</td>`;
+      if (c.k==='total_orders') return `<td class="num">${fmtInt(v)}</td>`;
+      if (MONEY_METRICS.includes(c.k)) return `<td class="num">${fmtVnd(v)}</td>`;
+      if (PCT_METRICS.includes(c.k)) return `<td class="num">${fmtPct(v)}</td>`;
+      if (c.k==='aov') return `<td class="num">${fmtVnd(v)}</td>`;
+      return `<td class="num">${v}</td>`;
+    }).join('') + '</tr>'
+  ).join('') || '<tr><td colspan="11" class="loading">No data</td></tr>';
+}
+
+function onSort(k) {
+  if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = -1; }
+  render();
+}
+</script>
+</body>
+</html>

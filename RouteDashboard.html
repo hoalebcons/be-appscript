@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <script src="https://www.gstatic.com/charts/loader.js"></script>
+  <style>
+    *{box-sizing:border-box}
+    body{font-family:'Segoe UI',Arial,sans-serif;margin:0;padding:16px;background:#f4f6f8;color:#1f2937;font-size:13px}
+    .header-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    h2{margin:0;font-size:20px}
+    .cache-info{font-size:11px;color:#6b7280;display:flex;align-items:center;gap:8px}
+    button{cursor:pointer}
+    .cache-info button{padding:6px 14px;background:#6b7280;color:#fff;border:0;border-radius:6px;font-size:12px}
+    .toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:#fff;padding:14px 16px;border-radius:8px;box-shadow:0 1px 3px #00000012;margin-bottom:14px}
+    .date-panel{padding:10px 12px;border:1px solid #e5e7eb;border-radius:8px;background:#fafafa}
+    .date-panel.current{border-left:4px solid #4f46e5}
+    .date-panel.compare{border-left:4px solid #93a3b8}
+    .date-panel-title{font-size:12px;font-weight:700;margin-bottom:7px}
+    .field{display:flex;flex-direction:column;gap:4px;min-width:130px}
+    .field label{font-size:11px;font-weight:600;color:#374151}
+    .field input[type=date],.field input[type=text],.field select{padding:7px 9px;border:1px solid #d1d5db;border-radius:7px;font-size:12px;background:#fff}
+    .field select{min-width:130px}.field input[type=text]{min-width:150px}
+    .date-range{display:flex;align-items:center;gap:6px}.date-range input[type=date]{min-width:126px}
+    .date-sep{color:#9ca3af}
+    .toolbar-divider{align-self:stretch;width:1px;background:#e5e7eb;margin:0 2px}
+    .custom-multi{position:relative;min-width:145px}
+    .custom-multi .display-box{padding:7px 9px;border:1px solid #d1d5db;border-radius:7px;background:#fff;cursor:pointer;font-size:12px;display:flex;justify-content:space-between;min-height:34px}
+    .custom-multi .summary{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .custom-multi .dropdown-panel{position:absolute;top:100%;left:0;z-index:100;background:#fff;border:1px solid #d1d5db;border-radius:8px;box-shadow:0 4px 12px #0002;width:100%;max-height:280px;overflow:auto;display:none;margin-top:2px}
+    .custom-multi .dropdown-panel.show{display:block}
+    .option-item{padding:7px 10px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px}
+    .option-item:hover{background:#f3f4f6}.option-item.all{font-weight:600;border-bottom:1px solid #e5e7eb}
+    button.apply{padding:8px 18px;background:#4f46e5;color:white;border:0;border-radius:8px;font-weight:600;height:36px}
+    button.apply:hover{background:#4338ca}
+    .validation{font-size:11px;color:#dc2626;min-width:100%;margin-top:-5px}
+    .cards{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+    .card{flex:1;min-width:150px;background:#fff;border-radius:8px;padding:12px 14px;box-shadow:0 1px 3px #00000012}
+    .card .label{font-size:11px;color:#6b7280;margin-bottom:4px}
+    .card .value{font-size:19px;font-weight:700}
+    .card.gmv .value{color:#4f46e5}.card.seat .value{color:#059669}.card.route .value{color:#dc2626}
+    .card-compare{font-size:10px;color:#6b7280;margin-top:5px}
+    .delta{font-weight:700}.delta.up{color:#059669}.delta.down{color:#dc2626}.delta.flat{color:#6b7280}.delta.new{color:#2563eb}
+    .charts-row{display:flex;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+    .chart-box{background:#fff;border-radius:8px;box-shadow:0 1px 3px #00000012;padding:10px;flex:1;min-width:320px}
+    .chart-box h3{margin:2px 0 6px;font-size:13px;color:#374151}
+    .chart-inner{width:100%;height:270px}.chart-inner.tall{height:360px}.chart-inner.wide{height:340px}
+    .chart-note{font-size:10px;color:#9ca3af;margin:0 0 4px}
+    .section-title{margin:10px 0 7px;font-weight:700;color:#374151}
+    .table-wrap{max-height:460px;overflow:auto;border-radius:8px;margin-top:8px}
+    table{width:100%;border-collapse:collapse;background:#fff;box-shadow:0 1px 3px #00000012;font-size:11px}
+    thead th{background:#4f46e5;color:#fff;padding:9px 8px;text-align:left;position:sticky;top:0;cursor:pointer;white-space:nowrap;z-index:2}
+    tbody td{padding:8px;border-bottom:1px solid #f0f0f0;white-space:nowrap}
+    tbody tr:hover{background:#f8fafc}.num{text-align:right;font-variant-numeric:tabular-nums}
+    .metric-cell{display:flex;justify-content:flex-end;align-items:center;gap:5px}
+    .metric-cell .value{font-weight:600}.metric-cell .delta{font-size:10px}
+    .loading{text-align:center;padding:35px;color:#9ca3af}
+    .legend-note{display:flex;gap:14px;font-size:10px;color:#6b7280;margin:2px 0 6px}
+    .legend-line{display:inline-block;width:20px;border-top:3px solid #4f46e5;margin-right:5px;vertical-align:middle}
+    .legend-line.compare{border-top:2px dashed #a5b4fc}
+    @media(max-width:700px){body{padding:8px}.date-range{flex-wrap:wrap}.toolbar{gap:8px}.field{min-width:120px}}
+  </style>
+</head>
+<body>
+  <div class="header-row">
+    <h2>Route Analytics Dashboard</h2>
+    <div class="cache-info"><span id="cacheTime">Loading data...</span><button id="refreshBtn" onclick="manualRefresh()">🔄 Refresh Data</button></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="date-panel current">
+      <div class="date-panel-title">CURRENT · Order Date</div>
+      <div class="date-range">
+        <div class="field"><label>Start</label><input type="date" id="dateFrom"></div>
+        <span class="date-sep">→</span>
+        <div class="field"><label>End</label><input type="date" id="dateTo"></div>
+      </div>
+    </div>
+    <div class="date-panel compare">
+      <div class="date-panel-title">COMPARE · Order Date</div>
+      <div class="date-range">
+        <div class="field"><label>Start</label><input type="date" id="compareFrom"></div>
+        <span class="date-sep">→</span>
+        <div class="field"><label>End</label><input type="date" id="compareTo"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Departure Date</label>
+      <div class="date-range"><input type="date" id="depDateFrom"><span class="date-sep">→</span><input type="date" id="depDateTo"></div>
+    </div>
+    <div class="toolbar-divider"></div>
+    <div class="field"><label>Service</label><select id="filterService"></select></div>
+    <div class="field"><label>Departure</label><div id="multi-departure" class="custom-multi"></div></div>
+    <div class="field"><label>Arrival</label><div id="multi-arrival" class="custom-multi"></div></div>
+    <div class="field"><label>Window Booking Group</label><div id="multi-window" class="custom-multi"></div></div>
+    <div class="field"><label>Search Route</label><input type="text" id="searchRoute" placeholder="VD: SGN, An Giang..."></div>
+    <div class="toolbar-divider"></div>
+    <div class="field"><label>Top Route</label><select id="topN"><option value="5">Top 5</option><option value="10" selected>Top 10</option><option value="15">Top 15</option><option value="20">Top 20</option></select></div>
+    <div class="field"><label>Metrics</label><select id="metricSelect"><option value="total_orders" selected>Total Order</option><option value="total_gmv">Total GMV</option><option value="total_seat">Total Seat</option></select></div>
+    <div class="field"><label>&nbsp;</label><button class="apply" onclick="applyFilters()">Apply</button></div>
+    <div id="dateValidation" class="validation"></div>
+  </div>
+
+  <div class="cards" id="cards"></div>
+  <div class="charts-row"><div class="chart-box" style="flex-basis:100%"><h3 id="trendTitle">Trend by Order Date</h3><div class="legend-note"><span><i class="legend-line"></i>Current</span><span><i class="legend-line compare"></i>Compare (aligned by day index)</span></div><div class="chart-inner" id="trendChart"></div></div></div>
+  <div class="charts-row"><div class="chart-box" style="flex-basis:100%"><h3 id="depTrendTitle">Trend by Departure Date</h3><div class="legend-note"><span><i class="legend-line"></i>Current</span><span><i class="legend-line compare"></i>Compare</span></div><div class="chart-inner" id="depTrendChart"></div></div></div>
+
+  <div class="charts-row">
+    <div class="chart-box"><h3 id="topDestTitle">Top Visited Destination</h3><div class="chart-inner tall" id="topDestChart"></div></div>
+    <div class="chart-box"><h3 id="trendDestTitle">Trending Destination</h3><p class="chart-note" id="trendDestNote"></p><div class="chart-inner tall" id="trendDestChart"></div></div>
+  </div>
+  <div class="charts-row">
+    <div class="chart-box"><h3 id="topRouteTitle">Top 10 Route by Volume</h3><p class="chart-note">Route = Departure → Arrival. Ranking by Current volume; tooltip includes Compare and growth.</p><div class="chart-inner tall" id="topRouteChart"></div></div>
+    <div class="chart-box"><h3 id="trendRouteTitle">Top 10 Trending Route</h3><p class="chart-note" id="trendRouteNote"></p><div class="chart-inner tall" id="trendRouteChart"></div></div>
+  </div>
+  <div class="charts-row">
+    <div class="chart-box"><h3 id="topWindowTitle">Top Window Booking by Volume</h3><p class="chart-note">Ranking by Current volume; tooltip includes Compare and growth.</p><div class="chart-inner tall" id="topWindowChart"></div></div>
+    <div class="chart-box"><h3 id="trendWindowTitle">Top Trending Window Booking</h3><p class="chart-note" id="trendWindowNote"></p><div class="chart-inner tall" id="trendWindowChart"></div></div>
+  </div>
+  <div class="charts-row"><div class="chart-box" style="flex-basis:100%"><h3 id="windowGroupTitle">Top Route by Window Booking Group</h3><div class="chart-inner wide" id="windowGroupChart"></div></div></div>
+
+  <div class="section-title">Route Detail Table</div>
+  <div class="chart-note">Mỗi metric hiển thị giá trị Current; rê chuột vào giá trị hoặc mũi tên để xem Compare, chênh lệch tuyệt đối và % thay đổi.</div>
+  <div class="table-wrap"><table id="dataTable"><thead><tr id="tableHead"></tr></thead><tbody id="tableBody"></tbody></table></div>
+
+<script>
+google.charts.load('current',{packages:['corechart']});
+let RAW=[], sortKey='total_orders', sortDir=-1, FILTER_STATE=null;
+const METRIC_LABELS={total_orders:'Total Order',total_gmv:'Total GMV',total_seat:'Total Seat'};
+const MONEY_METRICS=['total_gmv','aov','gmv_per_seat'];
+const GROUP_ORDER=['a. 0-1 ngày','b. 1-3 ngày','c. 3-7 ngày','d. 7-14 ngày','e. 14-30 ngày','f. 30-60 ngày','g. Trên 60 ngày'];
+const WINDOW_COLOR_MAP={'a. 0-1 ngày':'#dbeafe','b. 1-3 ngày':'#bfdbfe','c. 3-7 ngày':'#93c5fd','d. 7-14 ngày':'#60a5fa','e. 14-30 ngày':'#3b82f6','f. 30-60 ngày':'#2563eb','g. Trên 60 ngày':'#1e3a8a'};
+
+google.charts.setOnLoadCallback(() => {
+  if (RAW.length) render();
+});
+
+// Khi mở Web App: chạy BigQuery, cập nhật cache và trả dữ liệu mới
+google.script.run
+  .withSuccessHandler(onDataLoaded)
+  .withFailureHandler(onError)
+  .loadRouteDashboardData();
+
+function onError(err) {
+  document.getElementById('tableBody').innerHTML =
+    '<tr><td class="loading">Error: ' +
+    escapeHtml(err.message || err) +
+    '</td></tr>';
+}
+
+function onDataLoaded(payload) {
+  RAW = payload.rows || [];
+
+  updateCacheTimeLabel(payload.generatedAt);
+  buildServiceOptions();
+  setDefaultDateRange();
+  rebuildDynamicFilters();
+  applyFilters();
+}
+
+function updateCacheTimeLabel(iso) {
+  document.getElementById('cacheTime').innerText =
+    iso
+      ? 'Last updated: ' + new Date(iso).toLocaleString('en-US')
+      : 'No cache';
+}
+
+// Khi bấm Refresh: chạy lại BigQuery và cập nhật dữ liệu trên Dashboard
+function manualRefresh() {
+  const btn = document.getElementById('refreshBtn');
+
+  btn.disabled = true;
+  btn.innerText = '⏳ Refreshing...';
+
+  google.script.run
+    .withSuccessHandler(payload => {
+      btn.disabled = false;
+      btn.innerText = '🔄 Refresh Data';
+
+      onDataLoaded(payload);
+    })
+    .withFailureHandler(err => {
+      btn.disabled = false;
+      btn.innerText = '🔄 Refresh Data';
+
+      onError(err);
+    })
+    .loadRouteDashboardData();
+}
+
+function fmtDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parseYMD(s){const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)}
+function addDays(s,n){const d=parseYMD(s);d.setDate(d.getDate()+n);return fmtDate(d)}
+function daysInclusive(from,to){return Math.round((parseYMD(to)-parseYMD(from))/86400000)+1}
+function setDefaultDateRange(){
+  if(!RAW.length)return;
+  const dates=RAW.map(r=>r.partition_date).filter(Boolean).sort(),max=dates[dates.length-1],curTo=parseYMD(max),curFrom=new Date(curTo);curFrom.setDate(curFrom.getDate()-6);
+  const compareTo=addDays(fmtDate(curFrom),-1),compareFrom=addDays(compareTo,-6);
+  document.getElementById('dateTo').value=fmtDate(curTo);document.getElementById('dateFrom').value=fmtDate(curFrom);
+  document.getElementById('compareTo').value=compareTo;document.getElementById('compareFrom').value=compareFrom;
+}
+function uniqueSorted(field,rows=RAW){return [...new Set(rows.map(r=>r[field]))].filter(Boolean).sort()}
+function buildServiceOptions(){
+  const sel=document.getElementById('filterService');sel.innerHTML='<option value="__ALL__">All</option>';
+  uniqueSorted('service').forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;sel.appendChild(o)});sel.value='__ALL__';
+  sel.addEventListener('change',rebuildDynamicFilters);
+  ['depDateFrom','depDateTo'].forEach(id=>document.getElementById(id).addEventListener('change',rebuildDynamicFilters));
+  document.getElementById('searchRoute').addEventListener('input',()=>{if(FILTER_STATE)render()});
+  document.getElementById('topN').addEventListener('change',()=>{if(FILTER_STATE)render()});
+  document.getElementById('metricSelect').addEventListener('change',()=>{if(FILTER_STATE)render()});
+}
+function baseRowsForOptions(){
+  const depFrom=document.getElementById('depDateFrom').value,depTo=document.getElementById('depDateTo').value,svc=document.getElementById('filterService').value;
+  return RAW.filter(r=>(!depFrom||r.departure_date>=depFrom)&&(!depTo||r.departure_date<=depTo)&&(!svc||svc==='__ALL__'||r.service===svc));
+}
+function createCustomMulti(containerId,options){
+  const c=document.getElementById(containerId);c.innerHTML='';
+  const display=document.createElement('div');display.className='display-box';
+  const summary=document.createElement('span');summary.className='summary';const arrow=document.createElement('span');arrow.textContent='▼';display.append(summary,arrow);
+  const panel=document.createElement('div');panel.className='dropdown-panel';const all=document.createElement('div');all.className='option-item all';
+  const allCheck=document.createElement('input');allCheck.type='checkbox';const allLabel=document.createElement('span');allLabel.textContent='All';all.append(allCheck,allLabel);panel.appendChild(all);
+  const checks=[];
+  options.forEach(v=>{const item=document.createElement('div');item.className='option-item';const cb=document.createElement('input');cb.type='checkbox';cb.value=v;const label=document.createElement('span');label.textContent=v;item.append(cb,label);panel.appendChild(item);checks.push(cb);
+    item.onclick=e=>{if(e.target!==cb)cb.checked=!cb.checked;sync();};cb.onchange=sync;});
+  c.append(display,panel);
+  function sync(){allCheck.checked=checks.length>0&&checks.every(x=>x.checked);summary.textContent=checks.every(x=>x.checked)||!checks.some(x=>x.checked)?`All (${options.length})`:`${checks.filter(x=>x.checked).length} selected (${checks.length})`;if(FILTER_STATE)render();}
+  allCheck.onchange=()=>{checks.forEach(x=>x.checked=allCheck.checked);sync()};
+  allCheck.checked=true;checks.forEach(x=>x.checked=true);sync();
+  display.onclick=e=>{e.stopPropagation();document.querySelectorAll('.dropdown-panel.show').forEach(p=>p.classList.remove('show'));panel.classList.toggle('show')};
+  document.addEventListener('click',e=>{if(!c.contains(e.target))panel.classList.remove('show')});
+  c.getSelected=()=>{const selected=checks.filter(x=>x.checked).map(x=>x.value);return !selected.length||selected.length===checks.length?null:selected};
+}
+function rebuildDynamicFilters(){
+  const rows=baseRowsForOptions();
+  createCustomMulti('multi-departure',uniqueSorted('departure',rows));
+  createCustomMulti('multi-arrival',uniqueSorted('arrival',rows));
+  createCustomMulti('multi-window',uniqueSorted('window_booking_group',rows));
+  if(FILTER_STATE)render();
+}
+function readFilterState(){
+  return {
+    depFrom:document.getElementById('depDateFrom').value,depTo:document.getElementById('depDateTo').value,
+    svc:document.getElementById('filterService').value,search:document.getElementById('searchRoute').value.trim().toLowerCase(),
+    deps:document.getElementById('multi-departure').getSelected(),arrs:document.getElementById('multi-arrival').getSelected(),wins:document.getElementById('multi-window').getSelected()
+  };
+}
+function applyFilters(){
+  const cf=document.getElementById('dateFrom').value,ct=document.getElementById('dateTo').value,pf=document.getElementById('compareFrom').value,pt=document.getElementById('compareTo').value;
+  const msg=document.getElementById('dateValidation');msg.textContent='';
+  if(!cf||!ct||!pf||!pt){msg.textContent='Vui lòng chọn đủ 4 mốc ngày Current và Compare.';return}
+  if(cf>ct||pf>pt){msg.textContent='Start Date phải nhỏ hơn hoặc bằng End Date.';return}
+  if(daysInclusive(cf,ct)!==daysInclusive(pf,pt)){msg.textContent=`Hai khoảng ngày phải có cùng số ngày. Current: ${daysInclusive(cf,ct)} ngày; Compare: ${daysInclusive(pf,pt)} ngày.`;return}
+  FILTER_STATE=readFilterState();render();
+}
+function getFilteredData(from,to){
+  const s=FILTER_STATE||readFilterState();
+  return RAW.filter(r=>(!from||r.partition_date>=from)&&(!to||r.partition_date<=to)&&
+    (!s.depFrom||r.departure_date>=s.depFrom)&&(!s.depTo||r.departure_date<=s.depTo)&&
+    (!s.svc||s.svc==='__ALL__'||r.service===s.svc)&&(!s.deps||s.deps.includes(r.departure))&&
+    (!s.arrs||s.arrs.includes(r.arrival))&&(!s.wins||s.wins.includes(r.window_booking_group))&&
+    (!s.search||String(r.route||'').toLowerCase().includes(s.search)));
+}
+function aggregateBy(rows,fields){
+  const map=new Map();
+  rows.forEach(r=>{const key=fields.map(f=>r[f]).join('|');if(!map.has(key)){const o={};fields.forEach(f=>o[f]=r[f]);['total_orders','total_gmv','total_user','total_seat'].forEach(k=>o[k]=0);map.set(key,o)}
+    const o=map.get(key);['total_orders','total_gmv','total_user','total_seat'].forEach(k=>o[k]+=Number(r[k])||0);
+  });
+  return [...map.values()];
+}
+function sum(rows,k){return rows.reduce((a,r)=>a+(Number(r[k])||0),0)}
+function fmtInt(v){return Math.round(Number(v)||0).toLocaleString('en-US')}
+function fmtVnd(v){return Math.round(Number(v)||0).toLocaleString('en-US')+' đ'}
+function fmtShort(v){const a=Math.abs(v);if(a>=1e9)return(v/1e9).toFixed(1)+'B';if(a>=1e6)return(v/1e6).toFixed(1)+'M';if(a>=1e3)return(v/1e3).toFixed(1)+'K';return fmtInt(v)}
+function fmtPct(v){return v===null?'New':(v>=0?'+':'')+(v*100).toFixed(1)+'%'}
+function fmtMetric(metric,v){return MONEY_METRICS.includes(metric)?fmtVnd(v):fmtInt(v)}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function deltaInfo(cur,prev){const diff=cur-prev,pct=prev===0?(cur>0?null:0):diff/prev;return{diff,pct}}
+function deltaHtml(cur,prev,metric){
+  const d=deltaInfo(cur,prev),cls=d.pct===null?'new':d.diff>0?'up':d.diff<0?'down':'flat',arrow=d.diff>0?'▲':d.diff<0?'▼':'●';
+  const tip=`Compare: ${fmtMetric(metric,prev)} | Change: ${d.diff>0?'+':''}${fmtMetric(metric,d.diff)} | Change %: ${fmtPct(d.pct)}`;
+  return `<span class="delta ${cls}" title="${escapeHtml(tip)}">${arrow} ${fmtPct(d.pct)}</span>`;
+}
+function getPeriods(){
+  return {cf:document.getElementById('dateFrom').value,ct:document.getElementById('dateTo').value,pf:document.getElementById('compareFrom').value,pt:document.getElementById('compareTo').value};
+}
+function getTopN(){return parseInt(document.getElementById('topN').value,10)||10}
+function render(){
+  if(!FILTER_STATE)return;
+  const p=getPeriods(),cur=getFilteredData(p.cf,p.ct),prev=getFilteredData(p.pf,p.pt),metric=document.getElementById('metricSelect').value,label=METRIC_LABELS[metric],n=getTopN();
+  renderCards(cur,prev);renderTrend(cur,prev,metric,label);renderDepartureTrend(cur,prev,metric,label);
+  renderTopDestination(cur,metric,label,n);renderTrendingEntity(cur,prev,metric,label,n,'arrival','trendDestChart','trendDestNote','trendDestTitle','Destination');
+  renderTopEntity(cur,prev,metric,label,n,'route','topRouteChart','topRouteTitle','Route');
+  renderTrendingEntity(cur,prev,metric,label,n,'route','trendRouteChart','trendRouteNote','trendRouteTitle','Route');
+  renderTopEntity(cur,prev,metric,label,n,'window_booking_group','topWindowChart','topWindowTitle','Window Booking');
+  renderTrendingEntity(cur,prev,metric,label,n,'window_booking_group','trendWindowChart','trendWindowNote','trendWindowTitle','Window Booking');
+  renderWindowGroup(cur,prev,metric,label,n);renderTable(cur,prev);
+}
+function renderCards(cur,prev){
+  const defs=[
+    {label:'Total Route',v:new Set(cur.map(r=>r.route)).size,p:new Set(prev.map(r=>r.route)).size,metric:'count',cls:'route'},
+    {label:'Total Order',v:sum(cur,'total_orders'),p:sum(prev,'total_orders'),metric:'total_orders'},
+    {label:'Total GMV',v:sum(cur,'total_gmv'),p:sum(prev,'total_gmv'),metric:'total_gmv',cls:'gmv'},
+    {label:'Total Seat',v:sum(cur,'total_seat'),p:sum(prev,'total_seat'),metric:'total_seat',cls:'seat'}
+  ];
+  document.getElementById('cards').innerHTML=defs.map(x=>{
+    const value=x.metric==='count'?fmtInt(x.v):fmtMetric(x.metric,x.v),compare=x.metric==='count'?fmtInt(x.p):fmtMetric(x.metric,x.p),d=deltaInfo(x.v,x.p);
+    return `<div class="card ${x.cls||''}"><div class="label">${x.label}</div><div class="value">${value}</div><div class="card-compare">Compare: ${compare} · <span class="delta ${d.pct===null?'new':d.diff>0?'up':d.diff<0?'down':'flat'}">${fmtPct(d.pct)}</span></div></div>`;
+  }).join('');
+}
+function drawNoData(id,msg='No data'){document.getElementById(id).innerHTML=`<div class="loading">${msg}</div>`}
+
+function renderTrend(cur,prev,metric,label){
+  const p=getPeriods(),
+    ca=aggregateBy(cur,['partition_date']).sort((a,b)=>a.partition_date.localeCompare(b.partition_date)),
+    pa=aggregateBy(prev,['partition_date']).sort((a,b)=>a.partition_date.localeCompare(b.partition_date));
+
+  document.getElementById('trendTitle').textContent=`Trend by Order Date — ${label}`;
+
+  if(!ca.length){
+    drawNoData('trendChart');
+    return;
+  }
+
+  const count=daysInclusive(p.cf,p.ct);
+  const cmap=new Map(ca.map(x=>[x.partition_date,x[metric]||0]));
+  const pmap=new Map(pa.map(x=>[x.partition_date,x[metric]||0]));
+
+  const dt=new google.visualization.DataTable();
+
+  dt.addColumn('string','Order Date');
+
+  // Current line + tooltip riêng
+  dt.addColumn('number','Current');
+  dt.addColumn({type:'string',role:'tooltip'});
+
+  // Compare line + tooltip riêng
+  dt.addColumn('number','Compare');
+  dt.addColumn({type:'string',role:'tooltip'});
+
+  for(let i=0;i<count;i++){
+    const cd=addDays(p.cf,i);
+    const pd=addDays(p.pf,i);
+
+    const currentValue=cmap.get(cd)||0;
+    const compareValue=pmap.get(pd)||0;
+
+    dt.addRow([
+      cd,
+
+      currentValue,
+      `Current — ${cd}\n${label}: ${fmtMetric(metric,currentValue)}`,
+
+      compareValue,
+      `Compare — ${pd}\n${label}: ${fmtMetric(metric,compareValue)}`
+    ]);
+  }
+
+  new google.visualization.LineChart(document.getElementById('trendChart')).draw(dt,{
+    legend:{position:'top',textStyle:{fontSize:11}},
+    colors:['#4f46e5','#a5b4fc'],
+    lineWidth:2.5,
+    pointSize:4,
+    series:{
+      0:{lineWidth:3,pointSize:5},
+      1:{lineWidth:2,pointSize:3,lineDashStyle:[5,3]}
+    },
+    chartArea:{width:'88%',height:'70%'},
+    vAxis:{format:'short',textStyle:{fontSize:10}},
+    hAxis:{
+      textStyle:{fontSize:9},
+      slantedText:true,
+      slantedTextAngle:35
+    },
+    tooltip:{isHtml:false,trigger:'focus'}
+  });
+}
+
+function renderDepartureTrend(cur,prev,metric,label){
+  document.getElementById('depTrendTitle').textContent=`Trend by Departure Date — ${label}`;
+  const c=aggregateBy(cur.filter(r=>r.departure_date),['departure_date']),p=aggregateBy(prev.filter(r=>r.departure_date),['departure_date']);
+  const mapC=new Map(c.map(x=>[x.departure_date,x[metric]||0])),mapP=new Map(p.map(x=>[x.departure_date,x[metric]||0]));
+  const dates=[...new Set([...mapC.keys(),...mapP.keys()])].sort();if(!dates.length){drawNoData('depTrendChart');return}
+  const dt=new google.visualization.DataTable();dt.addColumn('date','Departure Date');dt.addColumn('number','Current');dt.addColumn('number','Compare');
+  dates.forEach(d=>dt.addRow([parseYMD(d),mapC.get(d)||0,mapP.get(d)||0]));
+  const min=parseYMD(dates[0]),max=parseYMD(dates[dates.length-1]),ticks=[];let curDate=new Date(min.getFullYear(),min.getMonth(),1);
+  while(curDate<=max){ticks.push(new Date(curDate));curDate.setMonth(curDate.getMonth()+1)}
+  new google.visualization.LineChart(document.getElementById('depTrendChart')).draw(dt,{legend:{position:'top',textStyle:{fontSize:11}},colors:['#4f46e5','#a5b4fc'],series:{0:{lineWidth:3,pointSize:0},1:{lineWidth:2,lineDashStyle:[5,3],pointSize:0}},chartArea:{width:'92%',height:'78%'},vAxis:{format:'short',textStyle:{fontSize:10}},hAxis:{format:'dd/MM',ticks,textStyle:{fontSize:10}}});
+}
+function renderTopDestination(rows,metric,label,n){
+  document.getElementById('topDestTitle').textContent=`Top ${n} Visited Destination — ${label}`;
+  const a=aggregateBy(rows,['arrival']).sort((x,y)=>(y[metric]||0)-(x[metric]||0)).slice(0,n);if(!a.length){drawNoData('topDestChart');return}
+  const total=sum(rows,metric),arr=[['Destination',label,{role:'annotation'},{role:'tooltip',type:'string'}]];
+  a.forEach(x=>{const v=x[metric]||0,con=total?v/total*100:0;arr.push([x.arrival,v,fmtShort(v),`${x.arrival}\nCurrent: ${fmtMetric(metric,v)}\nContribution: ${con.toFixed(1)}%`])});
+  new google.visualization.BarChart(document.getElementById('topDestChart')).draw(google.visualization.arrayToDataTable(arr),{legend:'none',colors:['#4f46e5'],chartArea:{width:'55%',height:'88%'},hAxis:{format:'short'},vAxis:{textStyle:{fontSize:10}},annotations:{alwaysOutside:true,textStyle:{fontSize:10}}});
+}
+function aggregateEntity(rows,field){
+  const f=field==='route'?['departure','arrival']: [field];
+  return aggregateBy(rows,f).map(x=>({...x,entity:field==='route'?`${x.departure} → ${x.arrival}`:x[field]}));
+}
+function renderTopEntity(cur,prev,metric,label,n,field,chartId,titleId,entityLabel){
+  document.getElementById(titleId).textContent=`Top ${n} ${entityLabel} by Volume — ${label}`;
+  const arr=aggregateEntity(cur,field).sort((a,b)=>(b[metric]||0)-(a[metric]||0)).slice(0,n);
+  if(!arr.length){drawNoData(chartId);return}
+  const prevMap=new Map(aggregateEntity(prev,field).map(x=>[x.entity,x[metric]||0]));
+  const data=[['Item',label,{role:'annotation'},{role:'tooltip',type:'string'}]];
+  arr.forEach(x=>{const v=x[metric]||0,p=prevMap.get(x.entity)||0,d=deltaInfo(v,p);data.push([x.entity,v,fmtShort(v),`${x.entity}\nCurrent: ${fmtMetric(metric,v)}\nCompare: ${fmtMetric(metric,p)}\nChange: ${d.diff>0?'+':''}${fmtMetric(metric,d.diff)} (${fmtPct(d.pct)})`])});
+  new google.visualization.BarChart(document.getElementById(chartId)).draw(google.visualization.arrayToDataTable(data),{legend:'none',colors:['#4f46e5'],chartArea:{width:'58%',height:'88%'},hAxis:{format:'short'},vAxis:{textStyle:{fontSize:10}},annotations:{alwaysOutside:true,textStyle:{fontSize:10}}});
+}
+function renderTrendingEntity(cur,prev,metric,label,n,field,chartId,noteId,titleId,entityLabel){
+  const p=getPeriods();document.getElementById(titleId).textContent=`Top ${n} Trending ${entityLabel} — ${label}`;
+  document.getElementById(noteId).textContent=`Current ${p.cf} → ${p.ct} vs Compare ${p.pf} → ${p.pt}`;
+  const c=aggregateEntity(cur,field).sort((a,b)=>(b[metric]||0)-(a[metric]||0)).slice(0,n),pm=new Map(aggregateEntity(prev,field).map(x=>[x.entity,x[metric]||0]));
+  const list=c.map(x=>{const v=x[metric]||0,pv=pm.get(x.entity)||0,d=deltaInfo(v,pv);return{entity:x.entity,cur:v,prev:pv,pct:d.pct,diff:d.diff}}).sort((a,b)=>(b.pct===null?Infinity:b.pct)-(a.pct===null?Infinity:a.pct));
+  if(!list.length){drawNoData(chartId);return}
+  const data=[['Item','Growth',{role:'annotation'},{role:'style'},{role:'tooltip',type:'string'}]];
+  list.forEach(x=>{const val=x.pct===null?1:x.pct,color=x.pct===null||x.pct>=0?'#059669':'#dc2626';data.push([x.entity,val,fmtPct(x.pct),'color:'+color,`${x.entity}\nCurrent: ${fmtMetric(metric,x.cur)}\nCompare: ${fmtMetric(metric,x.prev)}\nAbsolute change: ${x.diff>0?'+':''}${fmtMetric(metric,x.diff)}\nGrowth: ${fmtPct(x.pct)}`])});
+  new google.visualization.BarChart(document.getElementById(chartId)).draw(google.visualization.arrayToDataTable(data),{legend:'none',chartArea:{width:'58%',height:'88%'},hAxis:{format:'percent',textStyle:{fontSize:10}},vAxis:{textStyle:{fontSize:10}},annotations:{alwaysOutside:true,textStyle:{fontSize:10}}});
+}
+function modeOf(rows,field){const m=new Map();rows.forEach(r=>{const v=r[field];if(v)m.set(v,(m.get(v)||0)+1)});let best=null,count=-1;m.forEach((v,k)=>{if(v>count){best=k;count=v}});return best}
+function renderWindowGroup(cur,prev,metric,label,n){
+  document.getElementById('windowGroupTitle').textContent=`Top ${n} Route by Window Booking Group — ${label}`;
+  const top=aggregateBy(cur,['route']).sort((a,b)=>(b[metric]||0)-(a[metric]||0)).slice(0,n).map(x=>x.route);
+  if(!top.length){drawNoData('windowGroupChart');return}
+  const cAgg=aggregateBy(cur.filter(x=>top.includes(x.route)),['route','window_booking_group']),pAgg=aggregateBy(prev,['route','window_booking_group']);
+  const groups=GROUP_ORDER.filter(g=>cAgg.some(x=>x.window_booking_group===g)||pAgg.some(x=>x.window_booking_group===g));
+  const cMap=new Map(cAgg.map(x=>[x.route+'|'+x.window_booking_group,x[metric]||0])),pMap=new Map(pAgg.map(x=>[x.route+'|'+x.window_booking_group,x[metric]||0]));
+  const header=['Route'];groups.forEach(g=>{header.push(g);header.push({role:'tooltip',type:'string'})});
+  const data=[header];
+  top.forEach(route=>{const row=[route];groups.forEach(g=>{const key=route+'|'+g,v=cMap.get(key)||0,p=pMap.get(key)||0,d=deltaInfo(v,p);
+    const date=modeOf(cur.filter(x=>x.route===route&&x.window_booking_group===g),'departure_date');
+    row.push(v,`${route}\n${g}\nCurrent: ${fmtMetric(metric,v)}\nCompare: ${fmtMetric(metric,p)}\nChange: ${d.diff>0?'+':''}${fmtMetric(metric,d.diff)} (${fmtPct(d.pct)})${date?'\nTop Departure Date: '+date:''}`);
+  });data.push(row)});
+  new google.visualization.ColumnChart(document.getElementById('windowGroupChart')).draw(google.visualization.arrayToDataTable(data),{isStacked:true,colors:groups.map(g=>WINDOW_COLOR_MAP[g]||'#64748b'),legend:{position:'top',textStyle:{fontSize:10}},chartArea:{width:'90%',height:'65%'},vAxis:{format:'short'},hAxis:{textStyle:{fontSize:10},slantedText:true,slantedTextAngle:30},tooltip:{isHtml:false}});
+}
+function addDerivedMetrics(x){
+  const o=x.total_orders||0,s=x.total_seat||0,g=x.total_gmv||0;
+  x.aov=o?g/o:0;x.seat_per_order=o?s/o:0;x.gmv_per_seat=s?g/s:0;return x;
+}
+function metricTooltip(cur,prev,key){
+  const d=deltaInfo(cur,prev);
+  const labels={
+    total_orders:'Total Order',total_seat:'Total Seat',total_gmv:'Total GMV',
+    aov:'AOV',seat_per_order:'Seat / Order',gmv_per_seat:'GMV / Seat',
+    short_term_order:'Short-term Order (<7)',
+    mid_term_order:'Mid-term Order (7-30)',
+    long_term_order:'Long-term Order (>30)'
+  };
+  const label=labels[key]||key;
+  const fmt=(key==='total_gmv'||key==='aov'||key==='gmv_per_seat')?fmtVnd:
+    (key==='seat_per_order'?x=>Number(x).toFixed(2):fmtInt);
+  return `${label}\nCurrent: ${fmt(cur)}\nCompare: ${fmt(prev)}\nAbsolute change: ${d.diff>0?'+':''}${fmt(d.diff)}\nPercentage change: ${fmtPct(d.pct)}`;
+}
+function aggregateTermOrders(rows,keyFields){
+  const map=new Map();
+  rows.forEach(r=>{
+    const group=String(r.window_booking_group||'').trim();
+    const key=keyFields.map(field=>r[field]??'').join('|');
+    if(!map.has(key))map.set(key,{short_term_order:0,mid_term_order:0,long_term_order:0});
+    const orders=Number(r.total_orders)||0;
+    if(['a. 0-1 ngày','b. 1-3 ngày','c. 3-7 ngày'].includes(group))map.get(key).short_term_order+=orders;
+    else if(['d. 7-14 ngày','e. 14-30 ngày'].includes(group))map.get(key).mid_term_order+=orders;
+    else if(['f. 30-60 ngày','g. Trên 60 ngày'].includes(group))map.get(key).long_term_order+=orders;
+  });
+  return map;
+}
+function renderTable(cur,prev){
+  // Preserve the original route-level grain. Departure and Arrival remain in the
+  // grouping key, but are intentionally hidden from the displayed columns.
+  const keyFields=['service','departure','arrival','route'];
+  const makeKey=x=>keyFields.map(field=>x[field]??'').join('|');
+  const cMap=new Map(aggregateBy(cur,keyFields).map(x=>[makeKey(x),addDerivedMetrics(x)]));
+  const pMap=new Map(aggregateBy(prev,keyFields).map(x=>[makeKey(x),addDerivedMetrics(x)]));
+  const cTerms=aggregateTermOrders(cur,keyFields);
+  const pTerms=aggregateTermOrders(prev,keyFields);
+  const allKeys=[...new Set([...cMap.keys(),...pMap.keys()])];
+
+  let data=allKeys.map(key=>{
+    const c=cMap.get(key)||{service:'',departure:'',arrival:'',route:'',total_orders:0,total_seat:0,total_gmv:0,aov:0,seat_per_order:0,gmv_per_seat:0};
+    const p=pMap.get(key)||{total_orders:0,total_seat:0,total_gmv:0,aov:0,seat_per_order:0,gmv_per_seat:0};
+    const ct=cTerms.get(key)||{short_term_order:0,mid_term_order:0,long_term_order:0};
+    const pt=pTerms.get(key)||{short_term_order:0,mid_term_order:0,long_term_order:0};
+    return {...c,...ct,_compare:{...p,...pt}};
+  });
+
+  data.sort((a,b)=>{
+    const va=a[sortKey]??0,vb=b[sortKey]??0;
+    return typeof va==='string'?sortDir*va.localeCompare(vb):sortDir*((Number(va)||0)-(Number(vb)||0));
+  });
+
+  const cols=[
+    {k:'service',l:'Service'},{k:'route',l:'Route'},
+    {k:'total_orders',l:'Total Order'},{k:'total_seat',l:'Total Seat'},
+    {k:'total_gmv',l:'Total GMV'},{k:'aov',l:'AOV'},
+    {k:'seat_per_order',l:'Seat / Order'},{k:'gmv_per_seat',l:'GMV / Seat'},
+    {k:'short_term_order',l:'Short-term Order (<7)'},
+    {k:'mid_term_order',l:'Mid-term Order (7-30)'},
+    {k:'long_term_order',l:'Long-term Order (>30)'}
+  ];
+  document.getElementById('tableHead').innerHTML=cols.map(c=>
+    `<th onclick="onSort('${c.k}')">${c.l} ${sortKey===c.k?(sortDir>0?'▲':'▼'):''}</th>`
+  ).join('');
+
+  document.getElementById('tableBody').innerHTML=data.map(r=>
+    '<tr>'+cols.map(c=>{
+      if(c.k==='service'||c.k==='route')return `<td>${escapeHtml(r[c.k]||'')}</td>`;
+      const v=Number(r[c.k])||0,prevVal=Number(r._compare[c.k])||0;
+      const fmt=(c.k==='total_gmv'||c.k==='aov'||c.k==='gmv_per_seat')?fmtVnd:
+        (c.k==='seat_per_order'?x=>Number(x).toFixed(2):fmtInt);
+      const d=deltaInfo(v,prevVal),cls=d.pct===null?'new':d.diff>0?'up':d.diff<0?'down':'flat';
+      const arrow=d.diff>0?'▲':d.diff<0?'▼':'●';
+      const tip=metricTooltip(v,prevVal,c.k);
+      return `<td class="num"><div class="metric-cell" title="${escapeHtml(tip)}"><span class="value">${fmt(v)}</span><span class="delta ${cls}">${arrow} ${fmtPct(d.pct)}</span></div></td>`;
+    }).join('')+'</tr>'
+  ).join('')||'<tr><td colspan="11" class="loading">No data</td></tr>';
+}
+function onSort(k){if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=-1}render()}
+</script>
+</body>
+</html>
