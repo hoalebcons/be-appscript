@@ -135,7 +135,7 @@ google.charts.setOnLoadCallback(() => {
 });
 
 // Khi mở Web App: chạy BigQuery, cập nhật cache và trả dữ liệu mới
-google.script.run.withSuccessHandler(onDataLoaded).withFailureHandler(onError).getRouteSheetData();
+google.script.run.withSuccessHandler(onDataLoaded).withFailureHandler(onError).loadRouteDashboardData();
 
 function onError(err) {
   document.getElementById('tableBody').innerHTML =
@@ -181,7 +181,7 @@ function manualRefresh() {
 
       onError(err);
     })
-    .refreshRouteDashboardCache();
+    .refreshAndGetRouteDashboardData();
 }
 
 function fmtDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
