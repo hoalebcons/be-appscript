@@ -28,7 +28,7 @@
    1. CONFIGURATION
 ========================================================= */
 
-const BIGQUERY_PROJECT_ID = 'veep-production';
+const ROUTE_ROUTE_BIGQUERY_PROJECT_ID = 'veep-production';
 
 const ROUTE_CACHE_FILE_ID =
   '1FDWumaP9kV5eQR7IGjMEy7Sp436I81C4';
@@ -188,46 +188,8 @@ const ROUTE_QUERY = [
 
 
 /* =========================================================
-   3. WEB APP ENTRY POINT
+   3. MAIN DATA LOADING
 ========================================================= */
-
-/**
- * Web App entry point.
- * Only serves HTML.
- * Does NOT execute BigQuery.
- */
-function doGet() {
-
-  return HtmlService
-    .createHtmlOutputFromFile(ROUTE_DASHBOARD_HTML)
-    .setTitle('Route Analytics Dashboard')
-    .setXFrameOptionsMode(
-      HtmlService.XFrameOptionsMode.ALLOWALL
-    );
-
-}
-
-
-/**
- * Optional: Open dashboard as a modal
- * from Google Sheets.
- */
-function showRouteDashboard() {
-
-  const html = HtmlService
-    .createHtmlOutputFromFile(ROUTE_DASHBOARD_HTML)
-    .setWidth(1700)
-    .setHeight(950);
-
-  SpreadsheetApp
-    .getUi()
-    .showModalDialog(html, 'Route Analytics Dashboard');
-
-}
-
-
-/* =========================================================
-   4. MAIN DATA LOADING
 ========================================================= */
 
 /**
@@ -519,7 +481,7 @@ function executeRouteQuery_() {
 
   let queryResults = BigQuery.Jobs.query(
     request,
-    BIGQUERY_PROJECT_ID
+    ROUTE_BIGQUERY_PROJECT_ID
   );
 
   if (!queryResults.jobReference) {
@@ -544,7 +506,7 @@ function executeRouteQuery_() {
   if (!jobLocation) {
 
     const jobInfo = BigQuery.Jobs.get(
-      BIGQUERY_PROJECT_ID,
+      ROUTE_BIGQUERY_PROJECT_ID,
       jobId
     );
 
@@ -590,7 +552,7 @@ function executeRouteQuery_() {
     retryCount++;
 
     queryResults = BigQuery.Jobs.getQueryResults(
-      BIGQUERY_PROJECT_ID,
+      ROUTE_BIGQUERY_PROJECT_ID,
       jobId,
       queryOptions
     );
@@ -646,7 +608,7 @@ function executeRouteQuery_() {
     }
 
     const nextPage = BigQuery.Jobs.getQueryResults(
-      BIGQUERY_PROJECT_ID,
+      ROUTE_BIGQUERY_PROJECT_ID,
       jobId,
       nextPageOptions
     );
