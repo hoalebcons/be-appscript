@@ -459,7 +459,7 @@ function renderTrendingEntity(cur,prev,metric,label,n,field,chartId,noteId,title
         x.diff,
         annotation,
         'color:'+color,
-        `${x.entity}\\nCurrent: ${fmtMetric(metric,x.cur)}\\nCompare: ${fmtMetric(metric,x.prev)}\\nAbsolute change: ${x.diff>0?'+':''}${fmtMetric(metric,x.diff)}\\nGrowth: ${pctText}`
+        `${x.entity}\nCurrent: ${fmtMetric(metric,x.cur)}\nCompare: ${fmtMetric(metric,x.prev)}\nAbsolute change: ${x.diff>0?'+':''}${fmtMetric(metric,x.diff)}\nGrowth: ${pctText}`
       ]);
     }else{
       const value=x.pct===null?1:x.pct;
@@ -468,7 +468,7 @@ function renderTrendingEntity(cur,prev,metric,label,n,field,chartId,noteId,title
         value,
         pctText,
         'color:'+color,
-        `${x.entity}\\nCurrent: ${fmtMetric(metric,x.cur)}\\nCompare: ${fmtMetric(metric,x.prev)}\\nAbsolute change: ${x.diff>0?'+':''}${fmtMetric(metric,x.diff)}\\nGrowth: ${pctText}`
+        `${x.entity}\nCurrent: ${fmtMetric(metric,x.cur)}\nCompare: ${fmtMetric(metric,x.prev)}\nAbsolute change: ${x.diff>0?'+':''}${fmtMetric(metric,x.diff)}\nGrowth: ${pctText}`
       ]);
     }
   });
