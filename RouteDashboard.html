@@ -404,10 +404,16 @@ function renderTopEntity(cur,prev,metric,label,n,field,chartId,titleId,entityLab
 }
 function renderTrendingEntity(cur,prev,metric,label,n,field,chartId,noteId,titleId,entityLabel){
   const p=getPeriods();
-  document.getElementById(titleId).textContent=`Top ${n} Trending ${entityLabel} — ${label} (Absolute Change)`;
-  document.getElementById(noteId).textContent=`Sorted by absolute change (Current − Compare), highest increase first · Current ${p.cf} → ${p.ct} vs Compare ${p.pf} → ${p.pt}`;
+  const useAbsoluteRanking=field==='arrival'||field==='route';
 
-  // Keep the Top N candidates based on Current volume, then rank by absolute change.
+  document.getElementById(titleId).textContent=useAbsoluteRanking
+    ? `Top ${n} Trending ${entityLabel} — ${label} (Absolute Change)`
+    : `Top ${n} Trending ${entityLabel} — ${label}`;
+
+  document.getElementById(noteId).textContent=useAbsoluteRanking
+    ? `Sorted by absolute change (Current − Compare), highest increase first · Current ${p.cf} → ${p.ct} vs Compare ${p.pf} → ${p.pt}`
+    : `Sorted by percentage growth · Current ${p.cf} → ${p.ct} vs Compare ${p.pf} → ${p.pt}`;
+
   const currentTop=aggregateEntity(cur,field)
     .sort((a,b)=>(b[metric]||0)-(a[metric]||0))
     .slice(0,n);
@@ -420,7 +426,13 @@ function renderTrendingEntity(cur,prev,metric,label,n,field,chartId,noteId,title
     const compare=Number(previousMap.get(x.entity))||0;
     const delta=deltaInfo(current,compare);
     return {entity:x.entity,cur:current,prev:compare,diff:delta.diff,pct:delta.pct};
-  }).sort((a,b)=>b.diff-a.diff);
+  });
+
+  if(useAbsoluteRanking){
+    list.sort((a,b)=>b.diff-a.diff);
+  }else{
+    list.sort((a,b)=>(b.pct===null?Infinity:b.pct)-(a.pct===null?Infinity:a.pct));
+  }
 
   if(!list.length){
     drawNoData(chartId);
@@ -429,7 +441,7 @@ function renderTrendingEntity(cur,prev,metric,label,n,field,chartId,noteId,title
 
   const data=[[
     'Item',
-    'Absolute Change',
+    useAbsoluteRanking?'Absolute Change':'Growth',
     {role:'annotation'},
     {role:'style'},
     {role:'tooltip',type:'string'}
@@ -438,17 +450,28 @@ function renderTrendingEntity(cur,prev,metric,label,n,field,chartId,noteId,title
   list.forEach(x=>{
     const arrow=x.diff>0?'▲':x.diff<0?'▼':'●';
     const pctText=fmtPct(x.pct);
-    const absoluteText=(x.diff>0?'+':'')+fmtShort(x.diff);
-    const annotation=`${absoluteText} (${arrow} ${pctText})`;
     const color=x.diff>0?'#059669':x.diff<0?'#dc2626':'#94a3b8';
 
-    data.push([
-      x.entity,
-      x.diff,
-      annotation,
-      'color:'+color,
-      `${x.entity}\\nCurrent: ${fmtMetric(metric,x.cur)}\\nCompare: ${fmtMetric(metric,x.prev)}\\nAbsolute change: ${x.diff>0?'+':''}${fmtMetric(metric,x.diff)}\\nGrowth: ${pctText}`
-    ]);
+    if(useAbsoluteRanking){
+      const absoluteText=(x.diff>0?'+':'')+fmtShort(x.diff);
+      const annotation=`${absoluteText} (${arrow} ${pctText})`;
+      data.push([
+        x.entity,
+        x.diff,
+        annotation,
+        'color:'+color,
+        `${x.entity}\\nCurrent: ${fmtMetric(metric,x.cur)}\\nCompare: ${fmtMetric(metric,x.prev)}\\nAbsolute change: ${x.diff>0?'+':''}${fmtMetric(metric,x.diff)}\\nGrowth: ${pctText}`
+      ]);
+    }else{
+      const value=x.pct===null?1:x.pct;
+      data.push([
+        x.entity,
+        value,
+        pctText,
+        'color:'+color,
+        `${x.entity}\\nCurrent: ${fmtMetric(metric,x.cur)}\\nCompare: ${fmtMetric(metric,x.prev)}\\nAbsolute change: ${x.diff>0?'+':''}${fmtMetric(metric,x.diff)}\\nGrowth: ${pctText}`
+      ]);
+    }
   });
 
   new google.visualization.BarChart(document.getElementById(chartId)).draw(
@@ -457,7 +480,7 @@ function renderTrendingEntity(cur,prev,metric,label,n,field,chartId,noteId,title
       legend:'none',
       chartArea:{width:'58%',height:'88%'},
       hAxis:{
-        format:'short',
+        format:useAbsoluteRanking?'short':'percent',
         textStyle:{fontSize:10},
         baselineColor:'#9ca3af',
         gridlines:{color:'#e5e7eb'}
