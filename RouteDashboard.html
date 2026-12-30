@@ -414,9 +414,13 @@ function renderTrendingEntity(cur,prev,metric,label,n,field,chartId,noteId,title
     ? `Sorted by absolute change (Current − Compare), highest increase first · Current ${p.cf} → ${p.ct} vs Compare ${p.pf} → ${p.pt}`
     : `Sorted by percentage growth · Current ${p.cf} → ${p.ct} vs Compare ${p.pf} → ${p.pt}`;
 
-  const currentTop=aggregateEntity(cur,field)
-    .sort((a,b)=>(b[metric]||0)-(a[metric]||0))
-    .slice(0,n);
+  let currentTop=aggregateEntity(cur,field);
+  if(!useAbsoluteRanking){
+    currentTop=currentTop
+      .sort((a,b)=>(b[metric]||0)-(a[metric]||0))
+      .slice(0,n);
+  }
+
   const previousMap=new Map(
     aggregateEntity(prev,field).map(x=>[x.entity,x[metric]||0])
   );
@@ -430,6 +434,7 @@ function renderTrendingEntity(cur,prev,metric,label,n,field,chartId,noteId,title
 
   if(useAbsoluteRanking){
     list.sort((a,b)=>b.diff-a.diff);
+    list.splice(n);
   }else{
     list.sort((a,b)=>(b.pct===null?Infinity:b.pct)-(a.pct===null?Infinity:a.pct));
   }
