@@ -403,14 +403,70 @@ function renderTopEntity(cur,prev,metric,label,n,field,chartId,titleId,entityLab
   new google.visualization.BarChart(document.getElementById(chartId)).draw(google.visualization.arrayToDataTable(data),{legend:'none',colors:['#4f46e5'],chartArea:{width:'58%',height:'88%'},hAxis:{format:'short'},vAxis:{textStyle:{fontSize:10}},annotations:{alwaysOutside:true,textStyle:{fontSize:10}}});
 }
 function renderTrendingEntity(cur,prev,metric,label,n,field,chartId,noteId,titleId,entityLabel){
-  const p=getPeriods();document.getElementById(titleId).textContent=`Top ${n} Trending ${entityLabel} — ${label}`;
-  document.getElementById(noteId).textContent=`Current ${p.cf} → ${p.ct} vs Compare ${p.pf} → ${p.pt}`;
-  const c=aggregateEntity(cur,field).sort((a,b)=>(b[metric]||0)-(a[metric]||0)).slice(0,n),pm=new Map(aggregateEntity(prev,field).map(x=>[x.entity,x[metric]||0]));
-  const list=c.map(x=>{const v=x[metric]||0,pv=pm.get(x.entity)||0,d=deltaInfo(v,pv);return{entity:x.entity,cur:v,prev:pv,pct:d.pct,diff:d.diff}}).sort((a,b)=>(b.pct===null?Infinity:b.pct)-(a.pct===null?Infinity:a.pct));
-  if(!list.length){drawNoData(chartId);return}
-  const data=[['Item','Growth',{role:'annotation'},{role:'style'},{role:'tooltip',type:'string'}]];
-  list.forEach(x=>{const val=x.pct===null?1:x.pct,color=x.pct===null||x.pct>=0?'#059669':'#dc2626';data.push([x.entity,val,fmtPct(x.pct),'color:'+color,`${x.entity}\nCurrent: ${fmtMetric(metric,x.cur)}\nCompare: ${fmtMetric(metric,x.prev)}\nAbsolute change: ${x.diff>0?'+':''}${fmtMetric(metric,x.diff)}\nGrowth: ${fmtPct(x.pct)}`])});
-  new google.visualization.BarChart(document.getElementById(chartId)).draw(google.visualization.arrayToDataTable(data),{legend:'none',chartArea:{width:'58%',height:'88%'},hAxis:{format:'percent',textStyle:{fontSize:10}},vAxis:{textStyle:{fontSize:10}},annotations:{alwaysOutside:true,textStyle:{fontSize:10}}});
+  const p=getPeriods();
+  document.getElementById(titleId).textContent=`Top ${n} Trending ${entityLabel} — ${label} (Absolute Change)`;
+  document.getElementById(noteId).textContent=`Sorted by absolute change (Current − Compare), highest increase first · Current ${p.cf} → ${p.ct} vs Compare ${p.pf} → ${p.pt}`;
+
+  // Keep the Top N candidates based on Current volume, then rank by absolute change.
+  const currentTop=aggregateEntity(cur,field)
+    .sort((a,b)=>(b[metric]||0)-(a[metric]||0))
+    .slice(0,n);
+  const previousMap=new Map(
+    aggregateEntity(prev,field).map(x=>[x.entity,x[metric]||0])
+  );
+
+  const list=currentTop.map(x=>{
+    const current=Number(x[metric])||0;
+    const compare=Number(previousMap.get(x.entity))||0;
+    const delta=deltaInfo(current,compare);
+    return {entity:x.entity,cur:current,prev:compare,diff:delta.diff,pct:delta.pct};
+  }).sort((a,b)=>b.diff-a.diff);
+
+  if(!list.length){
+    drawNoData(chartId);
+    return;
+  }
+
+  const data=[[
+    'Item',
+    'Absolute Change',
+    {role:'annotation'},
+    {role:'style'},
+    {role:'tooltip',type:'string'}
+  ]];
+
+  list.forEach(x=>{
+    const arrow=x.diff>0?'▲':x.diff<0?'▼':'●';
+    const pctText=fmtPct(x.pct);
+    const absoluteText=(x.diff>0?'+':'')+fmtShort(x.diff);
+    const annotation=`${absoluteText} (${arrow} ${pctText})`;
+    const color=x.diff>0?'#059669':x.diff<0?'#dc2626':'#94a3b8';
+
+    data.push([
+      x.entity,
+      x.diff,
+      annotation,
+      'color:'+color,
+      `${x.entity}\\nCurrent: ${fmtMetric(metric,x.cur)}\\nCompare: ${fmtMetric(metric,x.prev)}\\nAbsolute change: ${x.diff>0?'+':''}${fmtMetric(metric,x.diff)}\\nGrowth: ${pctText}`
+    ]);
+  });
+
+  new google.visualization.BarChart(document.getElementById(chartId)).draw(
+    google.visualization.arrayToDataTable(data),
+    {
+      legend:'none',
+      chartArea:{width:'58%',height:'88%'},
+      hAxis:{
+        format:'short',
+        textStyle:{fontSize:10},
+        baselineColor:'#9ca3af',
+        gridlines:{color:'#e5e7eb'}
+      },
+      vAxis:{textStyle:{fontSize:10}},
+      annotations:{alwaysOutside:true,textStyle:{fontSize:10,bold:true}},
+      bars:'horizontal'
+    }
+  );
 }
 function modeOf(rows,field){const m=new Map();rows.forEach(r=>{const v=r[field];if(v)m.set(v,(m.get(v)||0)+1)});let best=null,count=-1;m.forEach((v,k)=>{if(v>count){best=k;count=v}});return best}
 function renderWindowGroup(cur,prev,metric,label,n){
