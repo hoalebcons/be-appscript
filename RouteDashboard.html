@@ -414,12 +414,12 @@ function renderTrendingEntity(cur,prev,metric,label,n,field,chartId,noteId,title
     ? `Sorted by absolute change (Current − Compare), highest increase first · Current ${p.cf} → ${p.ct} vs Compare ${p.pf} → ${p.pt}`
     : `Sorted by percentage growth · Current ${p.cf} → ${p.ct} vs Compare ${p.pf} → ${p.pt}`;
 
-  let currentTop=aggregateEntity(cur,field);
-  if(!useAbsoluteRanking){
-    currentTop=currentTop
-      .sort((a,b)=>(b[metric]||0)-(a[metric]||0))
-      .slice(0,n);
-  }
+  // Use exactly the same Top N candidates as the corresponding
+  // "Top Visited Destination" / "Top Route by Volume" chart.
+  // Only the order inside this shortlist changes for Destination and Route.
+  const currentTop=aggregateEntity(cur,field)
+    .sort((a,b)=>(b[metric]||0)-(a[metric]||0))
+    .slice(0,n);
 
   const previousMap=new Map(
     aggregateEntity(prev,field).map(x=>[x.entity,x[metric]||0])
@@ -434,7 +434,6 @@ function renderTrendingEntity(cur,prev,metric,label,n,field,chartId,noteId,title
 
   if(useAbsoluteRanking){
     list.sort((a,b)=>b.diff-a.diff);
-    list.splice(n);
   }else{
     list.sort((a,b)=>(b.pct===null?Infinity:b.pct)-(a.pct===null?Infinity:a.pct));
   }
