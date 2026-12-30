@@ -404,15 +404,14 @@ function renderTopEntity(cur,prev,metric,label,n,field,chartId,titleId,entityLab
 }
 function renderTrendingEntity(cur,prev,metric,label,n,field,chartId,noteId,titleId,entityLabel){
   const p=getPeriods();
-  const useAbsoluteRanking=field==='arrival'||field==='route';
+  const useAbsoluteRanking=true;
 
   document.getElementById(titleId).textContent=useAbsoluteRanking
-    ? `Top ${n} Trending ${entityLabel} — ${label} (Absolute Change)`
+    ? `Top ${n} Trending ${entityLabel} — ${label}`
     : `Top ${n} Trending ${entityLabel} — ${label}`;
 
   document.getElementById(noteId).textContent=useAbsoluteRanking
-    ? `Sorted by absolute change (Current − Compare), highest increase first · Current ${p.cf} → ${p.ct} vs Compare ${p.pf} → ${p.pt}`
-    : `Sorted by percentage growth · Current ${p.cf} → ${p.ct} vs Compare ${p.pf} → ${p.pt}`;
+    ? `Sorted by absolute change (Current − Compare), highest increase first · Current ${p.cf} → ${p.ct} vs Compare ${p.pf} → ${p.pt}`;
 
   // Use exactly the same Top N candidates as the corresponding
   // "Top Visited Destination" / "Top Route by Volume" chart.
@@ -432,11 +431,7 @@ function renderTrendingEntity(cur,prev,metric,label,n,field,chartId,noteId,title
     return {entity:x.entity,cur:current,prev:compare,diff:delta.diff,pct:delta.pct};
   });
 
-  if(useAbsoluteRanking){
-    list.sort((a,b)=>b.diff-a.diff);
-  }else{
-    list.sort((a,b)=>(b.pct===null?Infinity:b.pct)-(a.pct===null?Infinity:a.pct));
-  }
+  list.sort((a,b)=>b.diff-a.diff);
 
   if(!list.length){
     drawNoData(chartId);
