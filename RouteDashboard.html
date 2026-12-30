@@ -410,8 +410,8 @@ function renderTrendingEntity(cur,prev,metric,label,n,field,chartId,noteId,title
     ? `Top ${n} Trending ${entityLabel} — ${label}`
     : `Top ${n} Trending ${entityLabel} — ${label}`;
 
-  document.getElementById(noteId).textContent=useAbsoluteRanking
-    ? `Sorted by absolute change (Current − Compare), highest increase first · Current ${p.cf} → ${p.ct} vs Compare ${p.pf} → ${p.pt}`;
+  document.getElementById(noteId).textContent =
+    `Sorted by absolute change (Current − Compare), highest increase first · Current ${p.cf} → ${p.ct} vs Compare ${p.pf} → ${p.pt}`;
 
   // Use exactly the same Top N candidates as the corresponding
   // "Top Visited Destination" / "Top Route by Volume" chart.
